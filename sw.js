@@ -2,7 +2,7 @@
    Paths are relative to this file so the same worker works at the
    site root and on GitHub Pages under /procurement/.
    Bump VERSION when the shell should drop older caches. */
-const VERSION = '2026-12-06-2';
+const VERSION = '2026-12-07-1';
 const CACHE = 'procurement-' + VERSION;
 
 const PRECACHE = [
