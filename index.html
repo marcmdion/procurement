@@ -621,9 +621,43 @@ h1, h2, h3, h4,
 .mode-btn:focus-visible, .theme-btn:focus-visible, .topic-btn:focus-visible,
 .index-close:focus-visible, .walk-btn:focus-visible, .status-btn:focus-visible,
 .bookmark-btn:focus-visible, .index-jump:focus-visible, .bookmark-go:focus-visible,
-.bookmark-remove:focus-visible {
+.bookmark-remove:focus-visible, .seq-btn:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+.seq-row {
+  display: flex;
+  justify-content: center;
+  padding: 0 8px 8px;
+}
+html[data-mode="lookup"] .seq-row,
+body.mode-lookup .seq-row { display: none; }
+.seq-switch {
+  display: flex;
+  width: min(100%, 280px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.seq-btn {
+  flex: 1 1 50%;
+  min-height: 36px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+.seq-btn:first-child { border-radius: 7px 0 0 7px; }
+.seq-btn:last-child { border-radius: 0 7px 7px 0; }
+.seq-btn + .seq-btn { border-left: 1px solid var(--border); }
+.seq-btn[aria-checked="true"] {
+  background: var(--text);
+  color: var(--bg);
 }
 
 .topic-btn {
@@ -988,6 +1022,15 @@ body.mode-lookup .index-group[data-group="reference"] { order: -1; }
   background: color-mix(in srgb, var(--gold) 16%, var(--surface));
 }
 .walk-btn { flex: 1 1 200px; max-width: 100%; }
+.walk-pos {
+  flex: 1 0 100%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  text-align: center;
+}
 .walk-btn small {
   display: block;
   font-family: var(--font-mono);
@@ -1242,6 +1285,12 @@ html[data-theme="dark"] {
     </div>
     <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark theme"></button>
   </div>
+  <div class="seq-row" id="seqRow">
+    <div class="seq-switch" id="seqSwitch" role="radiogroup" aria-label="Learn sequence">
+      <button type="button" class="seq-btn" id="seqLive" role="radio" data-seq="live" aria-checked="true" tabindex="0">Live work</button>
+      <button type="button" class="seq-btn" id="seqStudy" role="radio" data-seq="study" aria-checked="false" tabindex="-1">Study</button>
+    </div>
+  </div>
 </nav>
 <div class="index-backdrop" id="indexBackdrop" hidden></div>
 <nav class="index-rail" id="indexRail" aria-label="Topics">
@@ -1251,7 +1300,7 @@ html[data-theme="dark"] {
     <button type="button" class="index-close" id="indexClose">Close</button>
   </div>
   <div class="index-scroll">
-    <p class="index-hint" id="indexHint">Work through topics in study order. Previous and next are at the end of each tab.</p>
+    <p class="index-hint" id="indexHint">Topics follow a purchase, from the need through review. Previous and next are at the end of each tab.</p>
     <p class="index-overall" id="indexOverall"></p>
     <div class="index-bookmarks">
       <div class="index-label">Bookmarks</div>
@@ -2099,6 +2148,45 @@ html[data-theme="dark"] {
   const PROG_KEY = 'procurement-progress';
   const BM_KEY = 'procurement-bookmarks';
   const THEME_KEY = 'procurement-theme';
+  const SEQ_KEY = 'procurement-sequence';
+  /* Both Learn orders list the same topic ids. Edit a topics array to change that order.
+     A topic missing from a list is shown at the end of that order.
+     Progress, bookmarks and the saved place are stored by topic id, not position.
+     Live work follows a purchase. The order itself, receiving and invoice matching
+     live inside Procurement. Incoterms are a table in the Appendix, so that topic
+     stays with the other references.
+     Study starts with the glossary and Incoterms, then key ideas and contract basics,
+     then the buying process, then strategy and specialist topics. */
+  const SEQUENCES = {
+    live: {
+      label: 'Live work',
+      hint: 'Topics follow a purchase, from the need through review. Previous and next are at the end of each tab.',
+      groups: [
+        { id: 'need', label: 'Need & specification', topics: ['proc', 'cat', 'spend'] },
+        { id: 'source', label: 'Sourcing & selection', topics: ['sma', 'sse'] },
+        { id: 'quote', label: 'RFQ & quotes', topics: ['scm', 'tco'] },
+        { id: 'negotiate', label: 'Negotiation', topics: ['neg'] },
+        { id: 'contract', label: 'Contracts & terms', topics: ['cmt', 'gov'] },
+        { id: 'expedite', label: 'Expediting & lead time', topics: ['inv'] },
+        { id: 'review', label: 'Performance & review', topics: ['srm'] },
+        { id: 'risk', label: 'Risk & improvement', topics: ['srisk', 'res', 'sus'] },
+        { id: 'rest', label: 'Reference', topics: ['roots', 'apx', 'guide', 'drill'] }
+      ]
+    },
+    study: {
+      label: 'Study',
+      hint: 'Foundations first, then the process, then strategy. Previous and next are at the end of each tab.',
+      groups: [
+        { id: 'foundations', label: 'Foundations', topics: ['apx', 'roots', 'cmt'] },
+        { id: 'process', label: 'Process', topics: ['proc', 'sse', 'neg', 'inv'] },
+        { id: 'strategy', label: 'Strategy & advanced', topics: ['cat', 'spend', 'sma', 'scm', 'tco', 'srisk', 'srm', 'res', 'sus', 'gov'] },
+        { id: 'practice', label: 'Practice', topics: ['guide', 'drill'] }
+      ]
+    }
+  };
+  let currentSequence = 'live';
+  let topicRecords = [];
+  const topicByFw = {};
   const fwNames = {
     proc:'Procurement', cat:'Category Management', tco:'TCO Model', neg:'Negotiation',
     cmt:'Contract Management', srisk:'Supplier Risk', spend:'Spend Analysis',
@@ -2107,8 +2195,150 @@ html[data-theme="dark"] {
     sus:'Sustainable Procurement', gov:'Governance & Policy', guide:'Sequences',
     drill:'Drill', apx:'Appendix', roots:'Root Principles'
   };
-  /* Study sequence from the Sequences topic, with Procurement first and the reference topics after. */
-  const LEARN_ORDER = ['proc','cat','sma','spend','scm','tco','sse','neg','cmt','srisk','srm','inv','res','sus','gov','roots','guide','drill','apx'];
+
+  function activeSequence() {
+    return SEQUENCES[currentSequence] || SEQUENCES.live;
+  }
+  function orderedTopicIds() {
+    const seen = {};
+    const ids = [];
+    activeSequence().groups.forEach(group => {
+      group.topics.forEach(fw => {
+        if (seen[fw] || !topicByFw[fw]) return;
+        seen[fw] = group;
+        ids.push(fw);
+      });
+    });
+    topicRecords.forEach(rec => {
+      if (!seen[rec.fw]) {
+        seen[rec.fw] = { label: 'Reference' };
+        ids.push(rec.fw);
+      }
+    });
+    return ids;
+  }
+  function captureTopics() {
+    topicRecords = [];
+    document.querySelectorAll('#topicTablist > .index-group .fw-sel-btn').forEach(btn => {
+      const num = btn.querySelector('.sel-num');
+      const rec = {
+        fw: btn.dataset.fw,
+        btn: btn,
+        home: btn.parentElement,
+        num: num ? num.textContent.trim() : '',
+        label: btn.getAttribute('aria-label') || ''
+      };
+      topicRecords.push(rec);
+      topicByFw[rec.fw] = rec;
+    });
+  }
+  function applyTopicLayout() {
+    const list = document.getElementById('topicTablist');
+    if (!list || !topicRecords.length) return;
+    const lookup = document.documentElement.getAttribute('data-mode') === 'lookup';
+    let host = document.getElementById('seqGroups');
+    if (lookup) {
+      if (host) host.hidden = true;
+      [...list.children].forEach(child => {
+        if (child.classList.contains('index-group')) child.hidden = false;
+      });
+      topicRecords.forEach(rec => {
+        rec.home.appendChild(rec.btn);
+        const num = rec.btn.querySelector('.sel-num');
+        if (num) num.textContent = rec.num;
+        if (rec.label) rec.btn.setAttribute('aria-label', rec.label);
+      });
+      return;
+    }
+    [...list.children].forEach(child => {
+      if (child.classList.contains('index-group')) child.hidden = true;
+    });
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'seqGroups';
+      list.appendChild(host);
+    }
+    host.hidden = false;
+    host.replaceChildren();
+    const placed = {};
+    let n = 0;
+    function place(fw, bucket, groupLabel) {
+      const rec = topicByFw[fw];
+      if (!rec || placed[fw]) return;
+      placed[fw] = true;
+      n += 1;
+      const numText = String(n).padStart(2, '0');
+      const num = rec.btn.querySelector('.sel-num');
+      if (num) num.textContent = numText;
+      const name = rec.btn.querySelector('.sel-name');
+      rec.btn.setAttribute('aria-label', [groupLabel, numText, name ? name.textContent.trim() : fw].filter(Boolean).join(', '));
+      bucket.appendChild(rec.btn);
+    }
+    function addGroup(id, label, topics) {
+      const wrap = document.createElement('div');
+      wrap.className = 'index-group';
+      wrap.dataset.group = 'seq-' + id;
+      wrap.setAttribute('role', 'presentation');
+      const lab = document.createElement('div');
+      lab.className = 'index-label';
+      lab.id = 'seqLabel-' + id;
+      lab.setAttribute('aria-hidden', 'true');
+      lab.textContent = label;
+      const bucket = document.createElement('div');
+      bucket.setAttribute('role', 'group');
+      bucket.setAttribute('aria-labelledby', lab.id);
+      topics.forEach(fw => place(fw, bucket, label));
+      if (!bucket.childElementCount) return;
+      wrap.append(lab, bucket);
+      host.appendChild(wrap);
+    }
+    activeSequence().groups.forEach(group => addGroup(group.id, group.label, group.topics));
+    const rest = topicRecords.map(rec => rec.fw).filter(fw => !placed[fw]);
+    if (rest.length) addGroup('rest', 'Reference', rest);
+  }
+  function syncSeqControl() {
+    document.querySelectorAll('.seq-btn').forEach(btn => {
+      const on = btn.dataset.seq === currentSequence;
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+  }
+  function syncHint() {
+    const hint = document.getElementById('indexHint');
+    if (!hint) return;
+    const lookup = document.documentElement.getAttribute('data-mode') === 'lookup';
+    hint.textContent = lookup
+      ? 'Search above, or open the appendix. Bookmarks and topics are listed below.'
+      : activeSequence().hint;
+  }
+  function setSequence(id) {
+    if (!SEQUENCES[id]) id = 'live';
+    currentSequence = id;
+    document.documentElement.setAttribute('data-sequence', id);
+    try { localStorage.setItem(SEQ_KEY, id); } catch (e) {}
+    syncSeqControl();
+    if (document.documentElement.getAttribute('data-mode') === 'lookup') return;
+    applyTopicLayout();
+    const active = document.querySelector('.fw-sel-btn.active');
+    if (active) setNavState(active.dataset.fw);
+    renderWalk();
+    syncHint();
+    scrollActiveTopicIntoView();
+  }
+  function onSeqKey(e) {
+    const move = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+    if (!move[e.key] && e.key !== 'Home' && e.key !== 'End') return;
+    const radios = [...e.currentTarget.querySelectorAll('[role="radio"]')];
+    const i = radios.indexOf(document.activeElement);
+    if (i < 0) return;
+    e.preventDefault();
+    let n = i;
+    if (e.key === 'Home') n = 0;
+    else if (e.key === 'End') n = radios.length - 1;
+    else n = (i + move[e.key] + radios.length) % radios.length;
+    radios[n].focus();
+    setSequence(radios[n].dataset.seq);
+  }
 
   function motion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -2336,13 +2566,13 @@ html[data-theme="dark"] {
     const lookBtn = document.getElementById('modeLookup');
     if (learnBtn) learnBtn.setAttribute('aria-pressed', lookup ? 'false' : 'true');
     if (lookBtn) lookBtn.setAttribute('aria-pressed', lookup ? 'true' : 'false');
-    const hint = document.getElementById('indexHint');
-    if (hint) {
-      hint.textContent = lookup
-        ? 'Search above, or open the appendix. Bookmarks and topics are listed below.'
-        : 'Work through topics in study order. Previous and next are at the end of each tab.';
-    }
     try { localStorage.setItem(MODE_KEY, lookup ? 'lookup' : 'learn'); } catch (e) {}
+    applyTopicLayout();
+    const active = document.querySelector('.fw-sel-btn.active');
+    if (active) setNavState(active.dataset.fw);
+    renderWalk();
+    syncHint();
+    syncChrome();
   }
 
   function currentTheme() {
@@ -2833,67 +3063,77 @@ html[data-theme="dark"] {
     const tb = findTabBtn(step.fw, step.tab);
     if (tb) showTab(step.fw, step.tab, tb);
   }
-  function installTabTools() {
+  function walkButton(target, step, dir) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'walk-btn walk-' + dir;
+    const small = document.createElement('small');
+    const word = dir === 'prev' ? 'Previous' : 'Next';
+    small.textContent = target.fw === step.fw ? word : word + ' in ' + activeSequence().label.toLowerCase();
+    const span = document.createElement('span');
+    span.textContent = stepTitle(target.fw, target.tab);
+    b.append(small, span);
+    b.addEventListener('click', () => goToStep(target));
+    return b;
+  }
+  function renderWalk() {
+    const ids = topicRecords.length ? orderedTopicIds() : [];
     const steps = [];
-    LEARN_ORDER.forEach(fw => {
+    ids.forEach(fw => {
       document.querySelectorAll('#fw-' + fw + ' .tab-panel').forEach(panel => {
-        const tab = panel.id.slice(fw.length + 1);
-        steps.push({ fw: fw, tab: tab, panel: panel });
+        steps.push({ fw: fw, tab: panel.id.slice(fw.length + 1), panel: panel });
       });
     });
+    const topicPos = {};
+    ids.forEach((fw, i) => { topicPos[fw] = i + 1; });
+    const total = ids.length;
     steps.forEach((step, i) => {
-      if (step.panel.querySelector('.tab-tools')) return;
-      const tools = document.createElement('div');
-      tools.className = 'tab-tools';
-      const status = document.createElement('div');
-      status.className = 'status-row';
-      const label = document.createElement('span');
-      label.className = 'status-label';
-      label.textContent = 'This tab';
-      status.appendChild(label);
-      ['reviewed', 'done'].forEach(name => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'status-btn';
-        b.dataset.status = name;
-        b.dataset.fw = step.fw;
-        b.dataset.tab = step.tab;
-        b.setAttribute('aria-pressed', 'false');
-        b.textContent = name === 'done' ? 'Done' : 'Reviewed';
-        b.addEventListener('click', () => setStatus(step.fw, step.tab, name));
-        status.appendChild(b);
-      });
-      const walk = document.createElement('div');
-      walk.className = 'learn-walk';
+      const walk = step.panel.querySelector('.learn-walk');
+      if (!walk) return;
+      walk.replaceChildren();
+      const pos = document.createElement('p');
+      pos.className = 'walk-pos';
+      pos.textContent = 'Step ' + topicPos[step.fw] + ' of ' + total;
+      walk.appendChild(pos);
       const prev = i > 0 ? steps[i - 1] : null;
       const next = i < steps.length - 1 ? steps[i + 1] : null;
-      if (prev) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'walk-btn walk-prev';
-        const small = document.createElement('small');
-        small.textContent = prev.fw === step.fw ? 'Previous' : 'Previous in the study sequence';
-        const span = document.createElement('span');
-        span.textContent = stepTitle(prev.fw, prev.tab);
-        b.append(small, span);
-        b.addEventListener('click', () => goToStep(prev));
-        walk.appendChild(b);
-      }
-      if (next) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'walk-btn walk-next';
-        const small = document.createElement('small');
-        small.textContent = next.fw === step.fw ? 'Next' : 'Next in the study sequence';
-        const span = document.createElement('span');
-        span.textContent = stepTitle(next.fw, next.tab);
-        b.append(small, span);
-        b.addEventListener('click', () => goToStep(next));
-        walk.appendChild(b);
-      }
-      tools.append(status, walk);
-      step.panel.appendChild(tools);
+      if (prev) walk.appendChild(walkButton(prev, step, 'prev'));
+      if (next) walk.appendChild(walkButton(next, step, 'next'));
     });
+  }
+  function installTabTools() {
+    document.querySelectorAll('.fw-content').forEach(fwEl => {
+      const fw = fwEl.id.replace(/^fw-/, '');
+      fwEl.querySelectorAll('.tab-panel').forEach(panel => {
+        if (panel.querySelector('.tab-tools')) return;
+        const tab = panel.id.slice(fw.length + 1);
+        const tools = document.createElement('div');
+        tools.className = 'tab-tools';
+        const status = document.createElement('div');
+        status.className = 'status-row';
+        const label = document.createElement('span');
+        label.className = 'status-label';
+        label.textContent = 'This tab';
+        status.appendChild(label);
+        ['reviewed', 'done'].forEach(name => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'status-btn';
+          b.dataset.status = name;
+          b.dataset.fw = fw;
+          b.dataset.tab = tab;
+          b.setAttribute('aria-pressed', 'false');
+          b.textContent = name === 'done' ? 'Done' : 'Reviewed';
+          b.addEventListener('click', () => setStatus(fw, tab, name));
+          status.appendChild(b);
+        });
+        const walk = document.createElement('div');
+        walk.className = 'learn-walk';
+        tools.append(status, walk);
+        panel.appendChild(tools);
+      });
+    });
+    renderWalk();
   }
 
   function bindTablist(tablist) {
@@ -3026,6 +3266,13 @@ html[data-theme="dark"] {
 
   document.addEventListener('DOMContentLoaded', () => {
     prepareChrome();
+    captureTopics();
+    try {
+      const storedSeq = localStorage.getItem(SEQ_KEY);
+      if (storedSeq === 'live' || storedSeq === 'study') currentSequence = storedSeq;
+    } catch (e) {}
+    document.documentElement.setAttribute('data-sequence', currentSequence);
+    syncSeqControl();
     installBookmarks();
     installTabTools();
     const topicBtn = document.getElementById('topicBtn');
@@ -3071,6 +3318,13 @@ html[data-theme="dark"] {
     const lookBtn = document.getElementById('modeLookup');
     if (learnBtn) learnBtn.addEventListener('click', () => setMode('learn'));
     if (lookBtn) lookBtn.addEventListener('click', () => setMode('lookup'));
+    const seqSwitch = document.getElementById('seqSwitch');
+    if (seqSwitch) {
+      seqSwitch.addEventListener('keydown', onSeqKey);
+      seqSwitch.querySelectorAll('.seq-btn').forEach(btn => {
+        btn.addEventListener('click', () => setSequence(btn.dataset.seq));
+      });
+    }
     const themeBtn = document.getElementById('themeBtn');
     if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
     const chip = document.getElementById('resumeChip');
