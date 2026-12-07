@@ -2,16 +2,37 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="color-scheme" content="only light">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f6f3" id="themeColor">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('procurement-theme');
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    var m = localStorage.getItem('procurement-mode');
+    if (m === 'lookup' || m === 'learn') document.documentElement.setAttribute('data-mode', m);
+    var dark = t === 'dark' || (t !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var meta = document.getElementById('themeColor');
+    if (meta && dark) meta.setAttribute('content', '#161512');
+  } catch (e) {}
+})();
+</script>
 <title>Procurement Reference Suite</title>
 <meta name="description" content="A reference suite for procurement frameworks — category management, TCO, negotiation, contract management, supplier risk, spend analysis, and strategic sourcing tools.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Procurement">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #f7f6f3; --surface: #ffffff; --surface2: #f0eeea; --border: #dddbd5;
   --text: #1e1d1a; --muted: #6a6760;
-  --gold: #8c6d1f; --red: #9e2e22; --green: #2a6e42;
+  --gold: #6a5014; --red: #9e2e22; --green: #2a6e42;
   --blue: #245f7e; --purple: #5a4882; --orange: #8e531a; --teal: #1a6e6e;
   --font-serif: 'Playfair Display', Georgia, serif;
   --font-sans: 'DM Sans', sans-serif;
@@ -272,7 +293,7 @@ p:last-child { margin-bottom: 0; }
 .pos-connector { text-align: center; color: var(--muted); font-size: 13px; padding: 2px 0; }
 
 
-@media (max-width: 600px) {
+@media (max-width: 1024px) {
   .app-brand { padding: 0 12px; flex-shrink: 0; }
   .brand-mark { font-size: 12px; line-height: 1.25; max-width: 96px; white-space: normal; }
   .fw-sel-btn { min-width: 90px; padding: 10px 12px; }
@@ -437,7 +458,7 @@ p:last-child { margin-bottom: 0; }
 .tab-bar { display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; margin: 20px -48px -28px; padding: 0 48px; -webkit-overflow-scrolling: touch; }
 .fw-body { padding: 36px 48px 80px; max-width: 1060px; }
 .fw-header { overflow: visible; }
-@media (max-width: 600px) {
+@media (max-width: 1024px) {
   .tab-bar { margin: 16px -16px -16px; padding: 0 16px; }
   .fw-body { padding: 24px 16px 60px; }
   .seq-fw-name { font-size: 16px; }
@@ -445,14 +466,7 @@ p:last-child { margin-bottom: 0; }
 }
 
 
-/* ── FORCE LIGHT CANVAS (defeats dark-mode webview overrides) ── */
-:root { color-scheme: light; }
-html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: light; }
-  html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
-  .fw-content, .tab-panel, .fw-body, .fw-main { background: transparent; }
-}
+/* Themes: light tokens above, dark tokens in the shell block. */
 
 
 /* ── TIER 3 NAV ── */
@@ -517,125 +531,839 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
+
+/* ── Shell: slim bar, index, search, modes, progress, themes ── */
+:root {
+  --sticky-h: 56px;
+  --tabs-h: 44px;
+  --rail-w: 280px;
+  --gold: #6a5014;
+  --k-bottleneck: #3e5688;
+  --k-routine: #4a4842;
+}
+html { scroll-padding-top: calc(var(--sticky-h) + var(--tabs-h) + 12px); }
+h1, h2, h3, h4,
+.tool-card, .principle-card, .expand-item, .process-step, .pitfall-item,
+.gloss-item, .formula-card, .info-card, .recall-card, .quiz-item, .seq-step,
+.section-intro, .highlight-box, tr {
+  scroll-margin-top: 0;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+[hidden] { display: none !important; }
+
+.top-nav {
+  display: block;
+  height: auto;
+  overflow: visible;
+  z-index: 200;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.bar-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  height: 56px;
+  min-width: 0;
+  padding: 0 8px;
+}
+.top-nav .app-brand {
+  flex: 0 0 auto;
+  padding: 0;
+  border: none;
+  gap: 0;
+  min-width: 0;
+}
+.brand-mark, .brand-word {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.brand-mark {
+  display: none;
+  width: 28px; height: 28px;
+  align-items: center; justify-content: center;
+  border-radius: 7px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 16px;
+}
+.brand-word { font-size: 16px; white-space: nowrap; letter-spacing: -0.02em; }
+.brand-mark span, .brand-word span { display: inline; font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; margin: 0; }
+
+.mode-switch {
+  display: flex;
+  flex: 0 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.mode-btn {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 7px 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.mode-btn + .mode-btn { border-left: 1px solid var(--border); }
+.mode-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.mode-btn:focus-visible, .theme-btn:focus-visible, .topic-btn:focus-visible,
+.index-close:focus-visible, .walk-btn:focus-visible, .status-btn:focus-visible,
+.bookmark-btn:focus-visible, .index-jump:focus-visible, .bookmark-go:focus-visible,
+.bookmark-remove:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.topic-btn {
+  flex: 1 1 88px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface2);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+}
+.topic-btn-num {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+.topic-btn-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topic-caret {
+  flex: none;
+  width: 0; height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--muted);
+}
+
+.search-wrap { position: relative; flex: 1.2 1 120px; min-width: 72px; }
+.search-wrap::before {
+  content: '⌕';
+  position: absolute;
+  left: 9px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 15px;
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  height: 36px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  padding: 0 8px 0 28px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+}
+.search-input::placeholder { color: var(--muted); opacity: 1; }
+.search-input:focus, .search-input:focus-visible {
+  border-color: var(--gold);
+  background: var(--surface);
+  outline: 2px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  outline-offset: 0;
+}
+html[data-mode="lookup"] .search-input,
+body.mode-lookup .search-input { border-color: var(--gold); background: var(--surface); }
+
+.search-results {
+  display: none;
+  position: fixed;
+  z-index: 260;
+  left: 8px;
+  right: 8px;
+  top: calc(var(--sticky-h) + 6px);
+  width: auto;
+  max-height: min(62vh, 480px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+}
+.search-results.open { display: block; }
+.search-hit { padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }
+.search-hit:last-child { border-bottom: none; }
+.search-hit:hover, .search-hit[aria-selected="true"] { background: var(--surface2); }
+.hit-path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2px;
+}
+.hit-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.hit-snip { font-size: 13px; color: var(--muted); line-height: 1.45; }
+mark.hit-mark {
+  font-weight: 700;
+  background: color-mix(in srgb, var(--gold) 32%, transparent);
+  color: var(--text);
+  padding: 0 1px;
+  border-radius: 2px;
+}
+.search-empty { padding: 14px; font-size: 13px; color: var(--muted); }
+
+.theme-btn {
+  flex: 0 0 auto;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+.theme-btn svg { width: 16px; height: 16px; display: block; }
+
+.resume-chip {
+  display: block;
+  margin: 10px auto 0;
+  max-width: calc(100% - 24px);
+  width: fit-content;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Index: left rail on desktop, sheet on small screens */
+.index-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 21, 18, 0.45);
+  z-index: 170;
+}
+.index-rail {
+  position: fixed;
+  z-index: 90;
+  top: var(--sticky-h);
+  left: 0;
+  bottom: 0;
+  width: var(--rail-w);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  min-width: 0;
+}
+.index-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 0;
+}
+.index-grab { display: none; }
+.index-sheet-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+.index-close {
+  margin-left: auto;
+  display: none;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+.index-scroll { flex: 1; overflow: auto; padding: 4px 8px 28px; min-height: 0; }
+.index-hint, .index-overall, .bookmark-empty {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+  padding: 4px 8px 8px;
+}
+.index-overall { font-family: var(--font-mono); font-size: 12px; padding-top: 0; }
+.index-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 14px 8px 4px;
+}
+.index-group[data-group="tier1"] .index-label { color: var(--gold); }
+.index-group[data-group="tier2"] .index-label { color: var(--blue); }
+.index-group[data-group="tier3"] .index-label { color: var(--orange); }
+.index-group[data-group="reference"] .index-label,
+.index-quick .index-label { color: var(--teal); }
+.index-groups { display: flex; flex-direction: column; }
+.index-quick { display: none; }
+html[data-mode="lookup"] .index-quick,
+body.mode-lookup .index-quick { display: block; }
+html[data-mode="lookup"] .index-group[data-group="reference"],
+body.mode-lookup .index-group[data-group="reference"] { order: -1; }
+
+.index-rail .fw-sel-btn,
+.index-jump, .bookmark-go {
+  width: 100%;
+  min-width: 0;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 8px;
+  border: none;
+  border-radius: 8px;
+  border-bottom: none;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+}
+.index-rail .fw-sel-btn { display: flex; }
+.index-jump, .bookmark-go {
+  display: flex;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+}
+.index-rail .fw-sel-btn:hover, .index-jump:hover, .bookmark-go:hover { background: var(--surface2); }
+.index-rail .fw-sel-btn.active {
+  background: color-mix(in srgb, var(--gold) 14%, var(--surface));
+  box-shadow: inset 3px 0 0 var(--gold);
+  border-bottom-color: transparent;
+}
+.index-rail .fw-sel-btn.t2-btn.active { box-shadow: inset 3px 0 0 var(--blue); background: color-mix(in srgb, var(--blue) 12%, var(--surface)); }
+.index-rail .fw-sel-btn.t3-btn.active { box-shadow: inset 3px 0 0 var(--orange); background: color-mix(in srgb, var(--orange) 12%, var(--surface)); }
+.index-rail .fw-sel-btn.guide-btn.active,
+.index-rail .fw-sel-btn.drill-btn.active,
+.index-rail .fw-sel-btn.apx-btn.active { border-bottom-color: transparent; }
+.index-rail .sel-num { font-size: 12px; letter-spacing: 0.04em; }
+.index-rail .sel-name {
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
+}
+.index-rail .sel-tier,
+.index-rail .sel-tier3,
+.index-rail .sel-guide,
+.index-rail .sel-drill,
+.fw-tier-sep-label, .sel-tier, .sel-tier3, .sel-guide, .sel-drill {
+  font-size: 12px;
+  opacity: 1;
+  letter-spacing: 0.04em;
+}
+.fw-tier-sep-label { writing-mode: horizontal-tb; transform: none; }
+.index-rail .sel-tier,
+.index-rail .sel-tier3,
+.index-rail .sel-guide,
+.index-rail .sel-drill { flex: 1 0 100%; padding-left: 26px; }
+.topic-meter {
+  flex: 1 0 100%;
+  display: flex;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--surface2);
+  overflow: hidden;
+  margin-top: 2px;
+}
+.topic-meter .done { background: var(--green); height: 100%; }
+.topic-meter .reviewed { background: var(--gold); height: 100%; }
+.topic-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: auto;
+}
+.bookmark-row { display: flex; align-items: stretch; gap: 4px; }
+.bookmark-go { flex-direction: column; align-items: flex-start; gap: 1px; flex: 1; }
+.bookmark-title { font-size: 13px; color: var(--text); }
+.bookmark-path { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.bookmark-remove {
+  flex: none;
+  align-self: center;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.main { margin-left: var(--rail-w); min-width: 0; }
+
+/* Sticky section tabs */
+.row-clip {
+  position: sticky;
+  top: var(--sticky-h);
+  z-index: 80;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.row-clip::after, .h-scroll::after, .table-fade {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 28px;
+  background: linear-gradient(to right, transparent, var(--bg));
+  pointer-events: none;
+  opacity: 0;
+}
+.h-scroll { position: relative; }
+.row-clip.has-overflow::after, .h-scroll.has-overflow::after { opacity: 1; }
+.fw-tabs, .tab-bar {
+  margin: 0;
+  padding: 0 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.fw-tabs::-webkit-scrollbar, .tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn { font-size: 12px; }
+
+/* Learn / lookup footers */
+.tab-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.status-row, .learn-walk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.status-label { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.status-btn, .walk-btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-align: left;
+}
+.status-btn[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 16%, var(--surface));
+}
+.walk-btn { flex: 1 1 200px; max-width: 100%; }
+.walk-btn small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.walk-next { margin-left: auto; }
+html[data-mode="lookup"] .learn-walk,
+body.mode-lookup .learn-walk { display: none; }
+
+.bookmark-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 6px;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 14px;
+  vertical-align: middle;
+  line-height: 1;
+}
+.bookmark-btn[aria-pressed="true"] { color: var(--gold); }
+
+/* Tables */
+.table-frame { position: relative; margin: 14px 0 28px; max-width: 100%; }
+.table-frame .table-scroll { margin: 0; max-width: 100%; }
+.table-scroll { max-width: 100%; }
+.table-scroll table { width: max-content; min-width: 100%; }
+.table-scroll th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  z-index: 1;
+}
+.table-fade { display: none; z-index: 2; }
+.swipe-hint {
+  display: none;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  pointer-events: none;
+}
+.table-frame.can-scroll:not(.at-end) .table-fade,
+.table-frame.can-scroll:not(.at-end) .swipe-hint { display: block; }
+
+.k-bottleneck { border-color: var(--k-bottleneck); }
+.k-bottleneck .k-cell-title { color: var(--k-bottleneck); }
+.k-bottleneck .k-badge {
+  background: color-mix(in srgb, var(--k-bottleneck) 12%, transparent);
+  color: var(--k-bottleneck);
+  border: 1px solid var(--k-bottleneck);
+}
+.k-routine { border-color: var(--k-routine); }
+.k-routine .k-cell-title { color: var(--k-routine); }
+.k-routine .k-badge {
+  background: color-mix(in srgb, var(--k-routine) 10%, transparent);
+  color: var(--k-routine);
+  border: 1px solid var(--k-routine);
+}
+
+@media (min-width: 1025px) {
+  .search-results { left: auto; right: 16px; width: min(480px, 42vw); }
+  .topic-btn { flex: 0 1 240px; }
+  .search-wrap { flex: 1 1 280px; max-width: 480px; }
+  .brand-word { font-size: 18px; }
+}
+
+@media (max-width: 560px) {
+  .brand-word { display: none; }
+  .brand-mark { display: flex; }
+}
+@media (max-width: 1024px) {
+  .mode-btn { font-size: 11px; padding: 7px 6px; }
+  .bar-row { gap: 4px; padding: 0 6px; }
+  .main { margin-left: 0; }
+  .index-rail {
+    top: auto;
+    left: 0; right: 0; bottom: 0;
+    width: auto;
+    height: min(88dvh, calc(100dvh - var(--sticky-h) - 6px));
+    border-right: none;
+    border-top: 1px solid var(--border);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.2);
+    z-index: 180;
+    transform: translateY(105%);
+    visibility: hidden;
+  }
+  .index-rail.open { transform: none; visibility: visible; }
+  .index-close, .index-grab { display: block; }
+  .index-grab {
+    width: 36px; height: 4px;
+    border-radius: 99px;
+    background: var(--border);
+    margin: 0 auto;
+    position: absolute;
+    top: 6px; left: 0; right: 0;
+  }
+  .index-sheet-head { padding-top: 16px; }
+  body.index-open { overflow: hidden; }
+  .tab-prefix { display: none; }
+  .tab-btn {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    padding: 12px 6px;
+    flex: 1 1 auto;
+  }
+  .fw-tabs, .tab-bar { padding: 0 2px; gap: 0; }
+  .learn-walk { flex-direction: column; }
+  .walk-next { margin-left: 0; }
+}
+
+@media (max-width: 700px) {
+  .incoterms-table { width: 100%; min-width: 0; }
+  .incoterms-table thead {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+  .incoterms-table,
+  .incoterms-table tbody,
+  .incoterms-table tr,
+  .incoterms-table td { display: block; width: auto; }
+  .incoterms-table tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0 0 10px;
+  }
+  .incoterms-table td {
+    display: grid;
+    grid-template-columns: minmax(92px, 38%) minmax(0, 1fr);
+    gap: 8px;
+    border: none;
+    padding: 4px 0;
+    white-space: normal;
+  }
+  .incoterms-table td::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .incoterms-table td:first-child {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    padding-bottom: 4px;
+  }
+  .incoterms-table td:first-child::before { content: none; }
+  .table-frame.incoterms-frame.can-scroll .swipe-hint,
+  .table-frame.incoterms-frame.can-scroll .table-fade { display: none !important; }
+}
+
+/* Dark theme. Explicit choice wins; otherwise follow the system. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161512;
+  --surface: #221f1c;
+  --surface2: #2c2924;
+  --border: #4a463f;
+  --text: #f4f1ea;
+  --muted: #c8c3b6;
+  --gold: #e6c56a;
+  --red: #ffb4a8;
+  --green: #9ee0b4;
+  --blue: #9fd4f2;
+  --purple: #e0d0ff;
+  --orange: #f6d7a8;
+  --teal: #a8e6e6;
+  --k-bottleneck: #c5d4f5;
+  --k-routine: #d0d0d0;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161512;
+    --surface: #221f1c;
+    --surface2: #2c2924;
+    --border: #4a463f;
+    --text: #f4f1ea;
+    --muted: #c8c3b6;
+    --gold: #e6c56a;
+    --red: #ffb4a8;
+    --green: #9ee0b4;
+    --blue: #9fd4f2;
+    --purple: #e0d0ff;
+    --orange: #f6d7a8;
+    --teal: #a8e6e6;
+    --k-bottleneck: #c5d4f5;
+    --k-routine: #d0d0d0;
+  }
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] {
+  background: var(--bg);
+  color: var(--text);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]),
+  html:not([data-theme="light"]) body {
+    background: var(--bg);
+    color: var(--text);
+  }
+}
+
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
-<!-- ════════════════════════════════════
-     TOP NAVIGATION
-════════════════════════════════════ -->
+<!-- Site chrome -->
 <nav class="top-nav" aria-label="Site navigation">
-  <div class="nav-primary">
-  <div class="app-brand">
-    <div class="brand-mark"><span>Reference Suite</span>Procurement<br>Frameworks</div>
+  <div class="bar-row">
+    <div class="app-brand">
+      <span class="visually-hidden">Procurement</span>
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <span class="brand-word" aria-hidden="true">Procurement</span>
+    </div>
+    <div class="mode-switch" role="group" aria-label="Mode">
+      <button type="button" class="mode-btn" id="modeLearn" aria-pressed="true">Learn</button>
+      <button type="button" class="mode-btn" id="modeLookup" aria-pressed="false">Lookup</button>
+    </div>
+    <button type="button" class="topic-btn" id="topicBtn" aria-expanded="false" aria-controls="indexRail" aria-label="Current topic: Procurement. Open the index">
+      <span class="topic-btn-num" id="topicNum">01</span>
+      <span class="topic-btn-name" id="topicName">Procurement</span>
+      <span class="topic-caret" aria-hidden="true"></span>
+    </button>
+    <div class="search-wrap">
+      <input type="search" id="searchInput" class="search-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchResults" placeholder="Search — BATNA, Kraljic…" oninput="runSearch(this.value)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search frameworks">
+      <div class="search-results" id="searchResults" role="listbox" aria-label="Search results"></div>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" aria-label="Switch to dark theme"></button>
   </div>
-  <div class="fw-selector" role="tablist" aria-label="Frameworks">
-    <button class="fw-sel-btn active" data-fw="proc" onclick="selectFW('proc',this)">
+</nav>
+<div class="index-backdrop" id="indexBackdrop" hidden></div>
+<nav class="index-rail" id="indexRail" aria-label="Topics">
+  <div class="index-sheet-head">
+    <div class="index-grab" aria-hidden="true"></div>
+    <div class="index-sheet-title">Index</div>
+    <button type="button" class="index-close" id="indexClose">Close</button>
+  </div>
+  <div class="index-scroll">
+    <p class="index-hint" id="indexHint">Work through topics in study order. Previous and next are at the end of each tab.</p>
+    <p class="index-overall" id="indexOverall"></p>
+    <div class="index-bookmarks">
+      <div class="index-label">Bookmarks</div>
+      <div id="bookmarkList" class="bookmark-list"></div>
+    </div>
+    <div class="index-quick" id="indexQuick">
+      <div class="index-label">Appendix</div>
+      <button type="button" class="index-jump" data-fw="apx" data-tab="a1">Incoterms</button>
+      <button type="button" class="index-jump" data-fw="apx" data-tab="a2">Formulas</button>
+      <button type="button" class="index-jump" data-fw="apx" data-tab="a3">Benchmarks</button>
+      <button type="button" class="index-jump" data-fw="apx" data-tab="a4">Glossary</button>
+    </div>
+    <div class="index-groups" id="topicTablist" role="tablist" aria-label="Topics">
+      <div class="index-group" data-group="tier1" role="presentation"><div class="index-label" id="labelTier1" aria-hidden="true">Tier 1</div><div role="group" aria-labelledby="labelTier1"><button class="fw-sel-btn active" data-fw="proc" onclick="selectFW('proc',this)">
       <span class="sel-num">01</span>
       <span class="sel-name">Procurement</span>
     </button>
-    <button class="fw-sel-btn" data-fw="cat" onclick="selectFW('cat',this)">
+<button class="fw-sel-btn" data-fw="cat" onclick="selectFW('cat',this)">
       <span class="sel-num">02</span>
       <span class="sel-name">Category Management</span>
     </button>
-    <button class="fw-sel-btn" data-fw="tco" onclick="selectFW('tco',this)">
+<button class="fw-sel-btn" data-fw="tco" onclick="selectFW('tco',this)">
       <span class="sel-num">03</span>
       <span class="sel-name">TCO Model</span>
     </button>
-    <button class="fw-sel-btn" data-fw="neg" onclick="selectFW('neg',this)">
+<button class="fw-sel-btn" data-fw="neg" onclick="selectFW('neg',this)">
       <span class="sel-num">04</span>
       <span class="sel-name">Negotiation</span>
     </button>
-    <button class="fw-sel-btn" data-fw="cmt" onclick="selectFW('cmt',this)">
+<button class="fw-sel-btn" data-fw="cmt" onclick="selectFW('cmt',this)">
       <span class="sel-num">05</span>
       <span class="sel-name">Contract Mgmt</span>
     </button>
-    <button class="fw-sel-btn" data-fw="srisk" onclick="selectFW('srisk',this)">
+<button class="fw-sel-btn" data-fw="srisk" onclick="selectFW('srisk',this)">
       <span class="sel-num">06</span>
       <span class="sel-name">Supplier Risk</span>
-    </button>
-    <div class="fw-tier-sep"><span class="fw-tier-sep-label">Tier 2 — Strategic Tools</span></div>
-    <button class="fw-sel-btn t2-btn" data-fw="spend" onclick="selectFW('spend',this)">
+    </button></div></div>
+<div class="index-group" data-group="tier2" role="presentation"><div class="index-label" id="labelTier2" aria-hidden="true">Tier 2</div><div role="group" aria-labelledby="labelTier2"><button class="fw-sel-btn t2-btn" data-fw="spend" onclick="selectFW('spend',this)">
       <span class="sel-num">07</span>
       <span class="sel-name">Spend Analysis</span>
       <span class="sel-tier">Strategic Tool</span>
     </button>
-    <button class="fw-sel-btn t2-btn" data-fw="scm" onclick="selectFW('scm',this)">
+<button class="fw-sel-btn t2-btn" data-fw="scm" onclick="selectFW('scm',this)">
       <span class="sel-num">08</span>
       <span class="sel-name">Should-Cost Model</span>
       <span class="sel-tier">Strategic Tool</span>
     </button>
-    <button class="fw-sel-btn t2-btn" data-fw="sse" onclick="selectFW('sse',this)">
+<button class="fw-sel-btn t2-btn" data-fw="sse" onclick="selectFW('sse',this)">
       <span class="sel-num">09</span>
       <span class="sel-name">Supplier Selection</span>
       <span class="sel-tier">Strategic Tool</span>
     </button>
-    <button class="fw-sel-btn t2-btn" data-fw="srm" onclick="selectFW('srm',this)">
+<button class="fw-sel-btn t2-btn" data-fw="srm" onclick="selectFW('srm',this)">
       <span class="sel-num">10</span>
       <span class="sel-name">SRM Deep Dive</span>
       <span class="sel-tier">Strategic Tool</span>
     </button>
-    <button class="fw-sel-btn t2-btn" data-fw="sma" onclick="selectFW('sma',this)">
+<button class="fw-sel-btn t2-btn" data-fw="sma" onclick="selectFW('sma',this)">
       <span class="sel-num">11</span>
       <span class="sel-name">Supply Market Analysis</span>
       <span class="sel-tier">Strategic Tool</span>
-    </button>
-    <div class="fw-tier-sep t3"><span class="fw-tier-sep-label">Tier 3 — Specialist</span></div>
-    <button class="fw-sel-btn t3-btn" data-fw="inv" onclick="selectFW('inv',this)">
+    </button></div></div>
+<div class="index-group" data-group="tier3" role="presentation"><div class="index-label" id="labelTier3" aria-hidden="true">Tier 3</div><div role="group" aria-labelledby="labelTier3"><button class="fw-sel-btn t3-btn" data-fw="inv" onclick="selectFW('inv',this)">
       <span class="sel-num">12</span>
       <span class="sel-name">Inventory &amp; Planning</span>
       <span class="sel-tier3">Specialist</span>
     </button>
-    <button class="fw-sel-btn t3-btn" data-fw="res" onclick="selectFW('res',this)">
+<button class="fw-sel-btn t3-btn" data-fw="res" onclick="selectFW('res',this)">
       <span class="sel-num">13</span>
       <span class="sel-name">Supply Resilience</span>
       <span class="sel-tier3">Specialist</span>
     </button>
-    <button class="fw-sel-btn t3-btn" data-fw="sus" onclick="selectFW('sus',this)">
+<button class="fw-sel-btn t3-btn" data-fw="sus" onclick="selectFW('sus',this)">
       <span class="sel-num">14</span>
       <span class="sel-name">Sustainable Procurement</span>
       <span class="sel-tier3">Specialist</span>
     </button>
-    <button class="fw-sel-btn t3-btn" data-fw="gov" onclick="selectFW('gov',this)">
+<button class="fw-sel-btn t3-btn" data-fw="gov" onclick="selectFW('gov',this)">
       <span class="sel-num">15</span>
       <span class="sel-name">Governance &amp; Policy</span>
       <span class="sel-tier3">Specialist</span>
-    </button>
-    <div class="fw-guide-sep"></div>
-    <button class="fw-sel-btn apx-btn" data-fw="roots" onclick="selectFW('roots',this)">
+    </button></div></div>
+<div class="index-group" data-group="reference" role="presentation"><div class="index-label" id="labelRef" aria-hidden="true">Reference</div><div role="group" aria-labelledby="labelRef"><button class="fw-sel-btn apx-btn" data-fw="roots" onclick="selectFW('roots',this)">
       <span class="sel-num">◇</span>
       <span class="sel-name">Root Principles</span>
       <span class="sel-guide">Foundations</span>
     </button>
-    <button class="fw-sel-btn apx-btn" data-fw="apx" onclick="selectFW('apx',this)">
+<button class="fw-sel-btn apx-btn" data-fw="apx" onclick="selectFW('apx',this)">
       <span class="sel-num">§</span>
       <span class="sel-name">Appendix</span>
       <span class="sel-guide">Tables &amp; Glossary</span>
     </button>
-    <button class="fw-sel-btn guide-btn" data-fw="guide" onclick="selectFW('guide',this)">
+<button class="fw-sel-btn guide-btn" data-fw="guide" onclick="selectFW('guide',this)">
       <span class="sel-num">⇄</span>
       <span class="sel-name">Sequences</span>
       <span class="sel-guide">Study &amp; Live Work</span>
     </button>
-    <button class="fw-sel-btn drill-btn" data-fw="drill" onclick="selectFW('drill',this)">
+<button class="fw-sel-btn drill-btn" data-fw="drill" onclick="selectFW('drill',this)">
       <span class="sel-num">◉</span>
       <span class="sel-name">Drill</span>
       <span class="sel-drill">Recall &amp; Self-Test</span>
-    </button>
-  </div>
-  </div>
-  <div class="search-row">
-    <div class="search-wrap">
-      <input type="search" id="searchInput" class="search-input" placeholder="Search all frameworks — try 'BATNA', 'Kraljic', 'safety stock'…" oninput="runSearch(this.value)" autocomplete="off" aria-label="Search frameworks" aria-controls="searchResults">
-      <div class="search-results" id="searchResults"></div>
+    </button></div></div>
     </div>
   </div>
 </nav>
+
 
 <!-- ════════════════════════════════════
      MAIN CONTENT
 ════════════════════════════════════ -->
 <div class="main" id="main-content">
+<button type="button" class="resume-chip" id="resumeChip" hidden>Resume</button>
 
 
 <!-- ╔══════════════════════════════════╗
@@ -803,7 +1531,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     </div>
 
     <div class="tab-panel" id="tco-t2">
-      <div class="section-intro"><h2>Cost Architecture</h2><p><strong>Core idea:</strong> seven cost groups, from buying a part to switching it out. Go through each group: either put a number on it, or write down why it does not matter for this category.</p></div><h3>1 · The Seven Cost Groups (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Acquisition Costs</div><div class="expand-sub">What we pay to buy it</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Usually the only cost on the purchase order.</p><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Unit price</div><div class="cost-item-note">The quoted price per unit, and its currency.</div></div><div class="cost-item"><div class="cost-item-name">Tooling and NRE</div><div class="cost-item-note">One-off engineering, moulds, fixtures and set-up charges.</div></div><div class="cost-item"><div class="cost-item-name">Qualification and testing</div><div class="cost-item-note">First-article inspection, lab tests, certification. Paid once per part or supplier.</div></div><div class="cost-item"><div class="cost-item-name">Import duty and taxes</div><div class="cost-item-note">Duty at the NZ border depends on the HS code; it is low or zero for many electronic parts. GST on imports is normally recoverable.</div></div><div class="cost-item"><div class="cost-item-name">Payment terms</div><div class="cost-item-note">Longer terms keep cash in the business; early-payment discounts have value. Both can be calculated.</div></div><div class="cost-item"><div class="cost-item-name">Sourcing effort</div><div class="cost-item-note">Internal time to run the sourcing event and qualify the supplier.</div></div></div><div class="bucket-note">Landed cost = unit price + freight + insurance + duty + brokerage + handling. Compare suppliers on landed cost, using the same Incoterm.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">✗</div><div><div class="expand-name">Quality Costs</div><div class="expand-sub">Cost of poor quality: prevention, inspection and failure</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Incoming inspection</div><div class="cost-item-note">Labour and equipment to check parts. Higher for suppliers we trust less.</div></div><div class="cost-item"><div class="cost-item-name">Scrap and rework</div><div class="cost-item-note">Rule of thumb: the cost of a defect grows about ten times at each later stage (the "1-10-100 rule").</div></div><div class="cost-item"><div class="cost-item-name">Field failures and warranty</div><div class="cost-item-note">The most expensive stage. Includes returns and replacements shipped to customers overseas.</div></div><div class="cost-item"><div class="cost-item-name">Yield loss</div><div class="cost-item-note">At 95% yield we buy about 5% more parts than we use.</div></div><div class="cost-item"><div class="cost-item-name">Corrective actions</div><div class="cost-item-note">Engineering and procurement time on supplier corrective actions (SCAR, 8D).</div></div><div class="cost-item"><div class="cost-item-name">Line stoppage</div><div class="cost-item-note">Lost production when parts are rejected.</div></div></div><div class="bucket-note">ASQ estimates the cost of poor quality at around 15–20% of sales revenue for many manufacturers, with a range of about 5–35%. A small difference in defect rate can be worth more than a price difference.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⊡</div><div><div class="expand-name">Logistics Costs</div><div class="expand-sub">The cost of getting it to us</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Inbound freight</div><div class="cost-item-note">Sea or air. Air freight usually costs several times more per kilogram, but it is faster.</div></div><div class="cost-item"><div class="cost-item-name">Insurance</div><div class="cost-item-note">Cargo insurance, important for high-value parts.</div></div><div class="cost-item"><div class="cost-item-name">Customs brokerage</div><div class="cost-item-note">Fees for customs clearance.</div></div><div class="cost-item"><div class="cost-item-name">Packaging and handling</div><div class="cost-item-note">Inbound packaging, repacking and receiving.</div></div><div class="cost-item"><div class="cost-item-name">Expediting</div><div class="cost-item-note">Premium freight when normal lead time is too long. Long-lead suppliers cause more of it.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">▣</div><div><div class="expand-name">Inventory Costs</div><div class="expand-sub">The cost of holding stock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Holding cost rate</div><div class="cost-item-note">Typically 20–30% of stock value per year: cost of capital, storage, insurance and obsolescence. Electronics are at the high end.</div></div><div class="cost-item"><div class="cost-item-name">Safety stock</div><div class="cost-item-note">Longer and less reliable lead times need more safety stock.</div></div><div class="cost-item"><div class="cost-item-name">Minimum order quantity (MOQ) excess</div><div class="cost-item-note">Stock above what we need, caused by the supplier's minimum order.</div></div><div class="cost-item"><div class="cost-item-name">Obsolescence</div><div class="cost-item-note">Stock that becomes scrap after an end-of-life notice or an engineering change.</div></div><div class="cost-item"><div class="cost-item-name">Storage</div><div class="cost-item-note">Space in our warehouse or at a third party.</div></div></div><div class="bucket-note">Example: a part used at NZD 10,000 per week. A supplier with a lead time 10 weeks longer can need up to 10 more weeks of stock cover, about NZD 100,000. At 25% holding cost, that is about NZD 25,000 per year, which is not on the quote.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⚙</div><div><div class="expand-name">Operating Costs</div><div class="expand-sub">The cost of using it</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Integration</div><div class="cost-item-note">Engineering and labour to use the part or service in our product or process.</div></div><div class="cost-item"><div class="cost-item-name">Training</div><div class="cost-item-note">Training staff on new equipment, software or processes.</div></div><div class="cost-item"><div class="cost-item-name">Maintenance</div><div class="cost-item-note">Keeping equipment and tooling working.</div></div><div class="cost-item"><div class="cost-item-name">Supplier management effort</div><div class="cost-item-note">Our time spent managing the supplier. Some cheap suppliers need much more of it.</div></div><div class="cost-item"><div class="cost-item-name">Compliance data</div><div class="cost-item-note">Collecting RoHS, REACH, conflict minerals and origin declarations.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⇄</div><div><div class="expand-name">Transition and End-of-Life Costs</div><div class="expand-sub">The cost of switching in and out</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Onboarding</div><div class="cost-item-note">Qualification, audit, system set-up and engineering time.</div></div><div class="cost-item"><div class="cost-item-name">Parallel supply</div><div class="cost-item-note">Running the old and the new supplier at the same time.</div></div><div class="cost-item"><div class="cost-item-name">Requalification</div><div class="cost-item-note">Testing again, and customer approval where our customer contract requires it.</div></div><div class="cost-item"><div class="cost-item-name">Tooling write-off</div><div class="cost-item-note">Tooling left at the old supplier.</div></div><div class="cost-item"><div class="cost-item-name">Disposal</div><div class="cost-item-note">End-of-life cost for equipment or hazardous materials.</div></div></div><div class="bucket-note">Spread one-off switching costs over the expected years of supply before comparing annual costs.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⚠</div><div><div class="expand-name">Risk Costs</div><div class="expand-sub">Expected cost of risk events: probability × impact</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Supply disruption</div><div class="cost-item-note">Probability per year × cost if it happens.</div></div><div class="cost-item"><div class="cost-item-name">Single-source exposure</div><div class="cost-item-note">The cost of an emergency alternative if the only source fails.</div></div><div class="cost-item"><div class="cost-item-name">Supplier financial failure</div><div class="cost-item-note">Probability of failure × cost of qualifying a replacement quickly.</div></div><div class="cost-item"><div class="cost-item-name">Trade and tariffs</div><div class="cost-item-note">Tariffs, export controls and sanctions that can change cost or stop supply.</div></div><div class="cost-item"><div class="cost-item-name">Currency</div><div class="cost-item-note">Most parts are priced in USD. Because most of our sales are in USD too, part of this risk is naturally hedged. Model the net exposure.</div></div></div><div class="bucket-note">Expected risk cost = probability per year × cost if it happens. Add one line for each material risk.</div></div></div></div><h3>2 · Cost Visibility by Group</h3><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Cost group</th><th>How visible it usually is</th><th>How hard it is to measure</th></tr></thead><tbody><tr><td>Acquisition</td><td>High: on every purchase order</td><td>Easy</td></tr><tr><td>Logistics and duty</td><td>Medium: in the ERP if landed cost is recorded</td><td>Moderate</td></tr><tr><td>Quality</td><td>Medium: if the quality system records it</td><td>Hard: needs quality data</td></tr><tr><td>Inventory</td><td>Low: rarely linked to a supplier</td><td>Moderate: needs stock data and a holding rate</td></tr><tr><td>Operating</td><td>Low: hidden in overheads</td><td>Hard: time estimates</td></tr><tr><td>Transition</td><td>Low: felt, but rarely measured</td><td>Moderate: project estimate</td></tr><tr><td>Risk</td><td>Very low: almost never measured</td><td>Hard: probability estimates</td></tr></tbody></table></div>
+      <div class="section-intro"><h2>Cost Architecture</h2><p><strong>Core idea:</strong> seven cost groups, from buying a part to switching it out. Go through each group: either put a number on it, or write down why it does not matter for this category.</p></div><h3>1 · The Seven Cost Groups (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Acquisition Costs</div><div class="expand-sub">What we pay to buy it</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Usually the only cost on the purchase order.</p><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Unit price</div><div class="cost-item-note">The quoted price per unit, and its currency.</div></div><div class="cost-item"><div class="cost-item-name">Tooling and NRE</div><div class="cost-item-note">One-off engineering, moulds, fixtures and set-up charges.</div></div><div class="cost-item"><div class="cost-item-name">Qualification and testing</div><div class="cost-item-note">First-article inspection, lab tests, certification. Paid once per part or supplier.</div></div><div class="cost-item"><div class="cost-item-name">Import duty and taxes</div><div class="cost-item-note">Duty at the NZ border depends on the HS code; it is low or zero for many electronic parts. GST on imports is normally recoverable.</div></div><div class="cost-item"><div class="cost-item-name">Payment terms</div><div class="cost-item-note">Longer terms keep cash in the business; early-payment discounts have value. Both can be calculated.</div></div><div class="cost-item"><div class="cost-item-name">Sourcing effort</div><div class="cost-item-note">Internal time to run the sourcing event and qualify the supplier.</div></div></div><div class="bucket-note">Landed cost = unit price + freight + insurance + duty + brokerage + handling. Compare suppliers on landed cost, using the same Incoterm.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">✗</div><div><div class="expand-name">Quality Costs</div><div class="expand-sub">Cost of poor quality: prevention, inspection and failure</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Incoming inspection</div><div class="cost-item-note">Labour and equipment to check parts. Higher for suppliers we trust less.</div></div><div class="cost-item"><div class="cost-item-name">Scrap and rework</div><div class="cost-item-note">Rule of thumb: the cost of a defect grows about ten times at each later stage (the "1-10-100 rule").</div></div><div class="cost-item"><div class="cost-item-name">Field failures and warranty</div><div class="cost-item-note">The most expensive stage. Includes returns and replacements shipped to customers overseas.</div></div><div class="cost-item"><div class="cost-item-name">Yield loss</div><div class="cost-item-note">At 95% yield we buy about 5% more parts than we use.</div></div><div class="cost-item"><div class="cost-item-name">Corrective actions</div><div class="cost-item-note">Engineering and procurement time on supplier corrective actions (SCAR, 8D).</div></div><div class="cost-item"><div class="cost-item-name">Line stoppage</div><div class="cost-item-note">Lost production when parts are rejected.</div></div></div><div class="bucket-note">ASQ estimates the cost of poor quality at around 15–20% of sales revenue for many manufacturers, with a range of about 5–35%. A small difference in defect rate can be worth more than a price difference.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⊡</div><div><div class="expand-name">Logistics Costs</div><div class="expand-sub">The cost of getting it to us</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Inbound freight</div><div class="cost-item-note">Sea or air. Air freight usually costs several times more per kilogram, but it is faster.</div></div><div class="cost-item"><div class="cost-item-name">Insurance</div><div class="cost-item-note">Cargo insurance, important for high-value parts.</div></div><div class="cost-item"><div class="cost-item-name">Customs brokerage</div><div class="cost-item-note">Fees for customs clearance.</div></div><div class="cost-item"><div class="cost-item-name">Packaging and handling</div><div class="cost-item-note">Inbound packaging, repacking and receiving.</div></div><div class="cost-item"><div class="cost-item-name">Expediting</div><div class="cost-item-note">Premium freight when normal lead time is too long. Long-lead suppliers cause more of it.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">▣</div><div><div class="expand-name">Inventory Costs</div><div class="expand-sub">The cost of holding stock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Holding cost rate</div><div class="cost-item-note">Typically 20–30% of stock value per year: cost of capital, storage, insurance and obsolescence. Electronics are at the high end.</div></div><div class="cost-item"><div class="cost-item-name">Safety stock</div><div class="cost-item-note">Longer and less reliable lead times need more safety stock.</div></div><div class="cost-item"><div class="cost-item-name">Minimum order quantity (MOQ) excess</div><div class="cost-item-note">Stock above what we need, caused by the supplier's minimum order.</div></div><div class="cost-item"><div class="cost-item-name">Obsolescence</div><div class="cost-item-note">Stock that becomes scrap after an end-of-life notice or an engineering change.</div></div><div class="cost-item"><div class="cost-item-name">Storage</div><div class="cost-item-note">Space in our warehouse or at a third party.</div></div></div><div class="bucket-note">Example: a part used at NZD 10,000 per week. A supplier with a lead time 10 weeks longer can need up to 10 more weeks of stock cover, about NZD 100,000. At 25% holding cost, that is about NZD 25,000 per year, which is not on the quote.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⚙</div><div><div class="expand-name">Operating Costs</div><div class="expand-sub">The cost of using it</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Integration</div><div class="cost-item-note">Engineering and labour to use the part or service in our product or process.</div></div><div class="cost-item"><div class="cost-item-name">Training</div><div class="cost-item-note">Training staff on new equipment, software or processes.</div></div><div class="cost-item"><div class="cost-item-name">Maintenance</div><div class="cost-item-note">Keeping equipment and tooling working.</div></div><div class="cost-item"><div class="cost-item-name">Supplier management effort</div><div class="cost-item-note">Our time spent managing the supplier. Some cheap suppliers need much more of it.</div></div><div class="cost-item"><div class="cost-item-name">Compliance data</div><div class="cost-item-note">Collecting RoHS, REACH, conflict minerals and origin declarations.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⇄</div><div><div class="expand-name">Transition and End-of-Life Costs</div><div class="expand-sub">The cost of switching in and out</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Onboarding</div><div class="cost-item-note">Qualification, audit, system set-up and engineering time.</div></div><div class="cost-item"><div class="cost-item-name">Parallel supply</div><div class="cost-item-note">Running the old and the new supplier at the same time.</div></div><div class="cost-item"><div class="cost-item-name">Requalification</div><div class="cost-item-note">Testing again, and customer approval where our customer contract requires it.</div></div><div class="cost-item"><div class="cost-item-name">Tooling write-off</div><div class="cost-item-note">Tooling left at the old supplier.</div></div><div class="cost-item"><div class="cost-item-name">Disposal</div><div class="cost-item-note">End-of-life cost for equipment or hazardous materials.</div></div></div><div class="bucket-note">Spread one-off switching costs over the expected years of supply before comparing annual costs.</div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⚠</div><div><div class="expand-name">Risk Costs</div><div class="expand-sub">Expected cost of risk events: probability × impact</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Supply disruption</div><div class="cost-item-note">Probability per year × cost if it happens.</div></div><div class="cost-item"><div class="cost-item-name">Single-source exposure</div><div class="cost-item-note">The cost of an emergency alternative if the only source fails.</div></div><div class="cost-item"><div class="cost-item-name">Supplier financial failure</div><div class="cost-item-note">Probability of failure × cost of qualifying a replacement quickly.</div></div><div class="cost-item"><div class="cost-item-name">Trade and tariffs</div><div class="cost-item-note">Tariffs, export controls and sanctions that can change cost or stop supply.</div></div><div class="cost-item"><div class="cost-item-name">Currency</div><div class="cost-item-note">Most parts are priced in USD. Because most of our sales are in USD too, part of this risk is naturally hedged. Model the net exposure.</div></div></div><div class="bucket-note">Expected risk cost = probability per year × cost if it happens. Add one line for each material risk.</div></div></div></div><h3>2 · Cost Visibility by Group</h3><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Cost group</th><th>How visible it usually is</th><th>How hard it is to measure</th></tr></thead><tbody><tr><td>Acquisition</td><td>High: on every purchase order</td><td>Easy</td></tr><tr><td>Logistics and duty</td><td>Medium: in the ERP if landed cost is recorded</td><td>Moderate</td></tr><tr><td>Quality</td><td>Medium: if the quality system records it</td><td>Hard: needs quality data</td></tr><tr><td>Inventory</td><td>Low: rarely linked to a supplier</td><td>Moderate: needs stock data and a holding rate</td></tr><tr><td>Operating</td><td>Low: hidden in overheads</td><td>Hard: time estimates</td></tr><tr><td>Transition</td><td>Low: felt, but rarely measured</td><td>Moderate: project estimate</td></tr><tr><td>Risk</td><td>Very low: almost never measured</td><td>Hard: probability estimates</td></tr></tbody></table></div>
     </div>
 
     <div class="tab-panel" id="tco-t3">
@@ -855,7 +1583,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     </div>
 
     <div class="tab-panel" id="cmt-m2">
-      <div class="section-intro"><h2>Contract Architecture</h2><p><strong>Core idea:</strong> choose the right contract type, then make sure the contract covers six areas. A weakness in any one area creates exposure.</p></div><h3>1 · Contract Types (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Fixed Price</div><div class="expand-sub">Price agreed in advance; the supplier carries cost risk</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>The supplier delivers a defined scope at a fixed price. Simple to manage. Suits stable, well-defined requirements. The supplier adds a margin for uncertainty. If the scope changes, costs rise through change orders.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">+</div><div><div class="expand-name">Cost-Plus</div><div class="expand-sub">Actual cost plus an agreed margin; the buyer carries cost risk</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>We pay actual costs plus a fee. The supplier has little reason to control cost. Suits development work with an uncertain scope. Use only with open-book access and a cost-saving incentive.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">T</div><div><div class="expand-name">Time and Materials</div><div class="expand-sub">Agreed rates × actual time and materials</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Common for services and engineering support where effort cannot be defined in advance. Always add a cap or review points.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">≡</div><div><div class="expand-name">Framework / Blanket Agreement</div><div class="expand-sub">Agreed terms for repeat purchases, usually without a volume commitment</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Fixes prices and terms for a period. We order by releases or purchase orders. Efficient for repeat parts. If we want a better price, we can offer a forecast or preferred status in return. Review prices against the market every year.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">⊞</div><div><div class="expand-name">Outcome-Based</div><div class="expand-sub">Payment linked to results</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Payment depends on outputs or results, for example uptime. Aligns incentives. Only works if the result is measurable and mostly under the supplier's control.</p></div></div></div><h3>2 · Six Areas Every Contract Must Cover (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Commercial Terms</div><div class="expand-sub">Price, payment, volume and currency</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Price structure</div><div class="cost-item-note">Fixed, indexed or cost-based. If indexed: which index, how often, and in both directions (up and down).</div></div><div class="cost-item"><div class="cost-item-name">Currency</div><div class="cost-item-note">Which currency, and who carries the exchange-rate risk.</div></div><div class="cost-item"><div class="cost-item-name">Payment terms</div><div class="cost-item-note">Timing, currency and how disputed invoices are handled.</div></div><div class="cost-item"><div class="cost-item-name">Volume</div><div class="cost-item-note">Forecast and minimum commitments, and what happens if they are not met. Watch for one-sided terms.</div></div><div class="cost-item"><div class="cost-item-name">Benchmarking</div><div class="cost-item-note">The right to compare prices with the market and to renegotiate above a threshold.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">✓</div><div><div class="expand-name">Performance</div><div class="expand-sub">What good performance means, and what happens if it is missed</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">KPIs</div><div class="cost-item-note">Specific and measurable: how it is measured, from which data, and by whom.</div></div><div class="cost-item"><div class="cost-item-name">Remedies and incentives</div><div class="cost-item-note">Credits for poor performance, rewards for good performance, and how to claim them.</div></div><div class="cost-item"><div class="cost-item-name">Review schedule</div><div class="cost-item-note">Monthly operations, quarterly performance, yearly strategy.</div></div><div class="cost-item"><div class="cost-item-name">Improvement</div><div class="cost-item-note">Yearly targets for cost, quality or lead time.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⚠</div><div><div class="expand-name">Risk and Liability</div><div class="expand-sub">Who carries which risk</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Liability cap</div><div class="cost-item-note">Often 1–2 times the annual contract value. Check what is excluded, such as fraud and IP infringement.</div></div><div class="cost-item"><div class="cost-item-name">Indemnities</div><div class="cost-item-note">Especially IP infringement and product liability. Align with our customer contracts.</div></div><div class="cost-item"><div class="cost-item-name">Insurance</div><div class="cost-item-note">Required types and limits; ask for certificates every year.</div></div><div class="cost-item"><div class="cost-item-name">Force majeure</div><div class="cost-item-note">Which events excuse performance. Avoid wording that is too broad.</div></div><div class="cost-item"><div class="cost-item-name">Compliance</div><div class="cost-item-note">RoHS, REACH, conflict minerals, origin and forced-labour evidence, export control and sanctions.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⇄</div><div><div class="expand-name">Change Management</div><div class="expand-sub">How changes are requested, priced and approved</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Change process</div><div class="cost-item-note">Written request → impact check → price → written approval. No verbal changes.</div></div><div class="cost-item"><div class="cost-item-name">Product change notice</div><div class="cost-item-note">The supplier must notify us before any change to a part, process or site (PCN), with a notice period.</div></div><div class="cost-item"><div class="cost-item-name">Authority</div><div class="cost-item-note">Who can approve changes at which value.</div></div><div class="cost-item"><div class="cost-item-name">Change log</div><div class="cost-item-note">A record of all approved changes and their total effect.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⏏</div><div><div class="expand-name">Termination and Exit</div><div class="expand-sub">How to leave, and what the supplier must do</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Termination for convenience</div><div class="cost-item-note">The right to end the contract with notice, without a reason. Worth negotiating hard for.</div></div><div class="cost-item"><div class="cost-item-name">Termination for cause</div><div class="cost-item-note">Precise triggers: repeated KPI failure, insolvency, serious breach.</div></div><div class="cost-item"><div class="cost-item-name">End-of-life and last-time buy</div><div class="cost-item-note">Minimum notice (for example 6–12 months) and the right to a final order.</div></div><div class="cost-item"><div class="cost-item-name">Transition support</div><div class="cost-item-note">Data, tooling, knowledge transfer and parallel supply, priced in advance.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">◎</div><div><div class="expand-name">Governance</div><div class="expand-sub">Who manages the relationship and how disputes are solved</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Named owners</div><div class="cost-item-note">Named people on both sides with defined authority.</div></div><div class="cost-item"><div class="cost-item-name">Allocation priority</div><div class="cost-item-note">How supply is shared in a shortage. Very valuable for a small buyer.</div></div><div class="cost-item"><div class="cost-item-name">Dispute resolution</div><div class="cost-item-note">Steps before court or arbitration: operations → management → executives.</div></div><div class="cost-item"><div class="cost-item-name">Governing law</div><div class="cost-item-note">Which law and which courts or arbitration apply. Check the CISG position.</div></div><div class="cost-item"><div class="cost-item-name">Records and audit</div><div class="cost-item-note">Our right to check the records behind invoices.</div></div></div></div></div></div><h3>3 · Where Value Leaks After Signature</h3><div class="tools-grid"><div class="tool-card"><h4>Price creep</h4><p>Small increases through wrong indexation, unchecked invoices or re-labelled scope.</p></div><div class="tool-card"><h4>Scope drift</h4><p>More or less is delivered than agreed, without a written change.</p></div><div class="tool-card"><h4>Unclaimed credits and rebates</h4><p>Penalties and rebates that are never claimed.</p></div><div class="tool-card"><h4>Off-contract buying</h4><p>Buying outside the contract, which weakens volume and leverage.</p></div><div class="tool-card"><h4>One-way indexation</h4><p>Prices follow an index up but are never reduced when the index falls.</p></div><div class="tool-card"><h4>Silent renewal</h4><p>Contracts renew automatically without a review of the market.</p></div></div>
+      <div class="section-intro"><h2>Contract Architecture</h2><p><strong>Core idea:</strong> choose the right contract type, then make sure the contract covers six areas. A weakness in any one area creates exposure.</p></div><h3>1 · Contract Types (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Fixed Price</div><div class="expand-sub">Price agreed in advance; the supplier carries cost risk</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>The supplier delivers a defined scope at a fixed price. Simple to manage. Suits stable, well-defined requirements. The supplier adds a margin for uncertainty. If the scope changes, costs rise through change orders.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">+</div><div><div class="expand-name">Cost-Plus</div><div class="expand-sub">Actual cost plus an agreed margin; the buyer carries cost risk</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>We pay actual costs plus a fee. The supplier has little reason to control cost. Suits development work with an uncertain scope. Use only with open-book access and a cost-saving incentive.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">T</div><div><div class="expand-name">Time and Materials</div><div class="expand-sub">Agreed rates × actual time and materials</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Common for services and engineering support where effort cannot be defined in advance. Always add a cap or review points.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">≡</div><div><div class="expand-name">Framework / Blanket Agreement</div><div class="expand-sub">Agreed terms for repeat purchases, usually without a volume commitment</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Fixes prices and terms for a period. We order by releases or purchase orders. Efficient for repeat parts. If we want a better price, we can offer a forecast or preferred status in return. Review prices against the market every year.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">⊞</div><div><div class="expand-name">Outcome-Based</div><div class="expand-sub">Payment linked to results</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Payment depends on outputs or results, for example uptime. Aligns incentives. Only works if the result is measurable and mostly under the supplier's control.</p></div></div></div><h3>2 · Six Areas Every Contract Must Cover (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Commercial Terms</div><div class="expand-sub">Price, payment, volume and currency</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Price structure</div><div class="cost-item-note">Fixed, indexed or cost-based. If indexed: which index, how often, and in both directions (up and down).</div></div><div class="cost-item"><div class="cost-item-name">Currency</div><div class="cost-item-note">Which currency, and who carries the exchange-rate risk.</div></div><div class="cost-item"><div class="cost-item-name">Payment terms</div><div class="cost-item-note">Timing, currency and how disputed invoices are handled.</div></div><div class="cost-item"><div class="cost-item-name">Volume</div><div class="cost-item-note">Forecast and minimum commitments, and what happens if they are not met. Watch for one-sided terms.</div></div><div class="cost-item"><div class="cost-item-name">Benchmarking</div><div class="cost-item-note">The right to compare prices with the market and to renegotiate above a threshold.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">✓</div><div><div class="expand-name">Performance</div><div class="expand-sub">What good performance means, and what happens if it is missed</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">KPIs</div><div class="cost-item-note">Specific and measurable: how it is measured, from which data, and by whom.</div></div><div class="cost-item"><div class="cost-item-name">Remedies and incentives</div><div class="cost-item-note">Credits for poor performance, rewards for good performance, and how to claim them.</div></div><div class="cost-item"><div class="cost-item-name">Review schedule</div><div class="cost-item-note">Monthly operations, quarterly performance, yearly strategy.</div></div><div class="cost-item"><div class="cost-item-name">Improvement</div><div class="cost-item-note">Yearly targets for cost, quality or lead time.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⚠</div><div><div class="expand-name">Risk and Liability</div><div class="expand-sub">Who carries which risk</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Liability cap</div><div class="cost-item-note">Often 1–2 times the annual contract value. Check what is excluded, such as fraud and IP infringement.</div></div><div class="cost-item"><div class="cost-item-name">Indemnities</div><div class="cost-item-note">Especially IP infringement and product liability. Align with our customer contracts.</div></div><div class="cost-item"><div class="cost-item-name">Insurance</div><div class="cost-item-note">Required types and limits; ask for certificates every year.</div></div><div class="cost-item"><div class="cost-item-name">Force majeure</div><div class="cost-item-note">Which events excuse performance. Avoid wording that is too broad.</div></div><div class="cost-item"><div class="cost-item-name">Compliance</div><div class="cost-item-note">RoHS, REACH, conflict minerals, origin and forced-labour evidence, export control and sanctions.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⇄</div><div><div class="expand-name">Change Management</div><div class="expand-sub">How changes are requested, priced and approved</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Change process</div><div class="cost-item-note">Written request → impact check → price → written approval. No verbal changes.</div></div><div class="cost-item"><div class="cost-item-name">Product change notice</div><div class="cost-item-note">The supplier must notify us before any change to a part, process or site (PCN), with a notice period.</div></div><div class="cost-item"><div class="cost-item-name">Authority</div><div class="cost-item-note">Who can approve changes at which value.</div></div><div class="cost-item"><div class="cost-item-name">Change log</div><div class="cost-item-note">A record of all approved changes and their total effect.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⏏</div><div><div class="expand-name">Termination and Exit</div><div class="expand-sub">How to leave, and what the supplier must do</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Termination for convenience</div><div class="cost-item-note">The right to end the contract with notice, without a reason. Worth negotiating hard for.</div></div><div class="cost-item"><div class="cost-item-name">Termination for cause</div><div class="cost-item-note">Precise triggers: repeated KPI failure, insolvency, serious breach.</div></div><div class="cost-item"><div class="cost-item-name">End-of-life and last-time buy</div><div class="cost-item-note">Minimum notice (for example 6–12 months) and the right to a final order.</div></div><div class="cost-item"><div class="cost-item-name">Transition support</div><div class="cost-item-note">Data, tooling, knowledge transfer and parallel supply, priced in advance.</div></div></div></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">◎</div><div><div class="expand-name">Governance</div><div class="expand-sub">Who manages the relationship and how disputes are solved</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><div class="cost-items"><div class="cost-item"><div class="cost-item-name">Named owners</div><div class="cost-item-note">Named people on both sides with defined authority.</div></div><div class="cost-item"><div class="cost-item-name">Allocation priority</div><div class="cost-item-note">How supply is shared in a shortage. Very valuable for a small buyer.</div></div><div class="cost-item"><div class="cost-item-name">Dispute resolution</div><div class="cost-item-note">Steps before court or arbitration: operations → management → executives.</div></div><div class="cost-item"><div class="cost-item-name">Governing law</div><div class="cost-item-note">Which law and which courts or arbitration apply. Check the CISG position.</div></div><div class="cost-item"><div class="cost-item-name">Records and audit</div><div class="cost-item-note">Our right to check the records behind invoices.</div></div></div></div></div></div><h3>3 · Where Value Leaks After Signature</h3><div class="tools-grid"><div class="tool-card"><h4>Price creep</h4><p>Small increases through wrong indexation, unchecked invoices or re-labelled scope.</p></div><div class="tool-card"><h4>Scope drift</h4><p>More or less is delivered than agreed, without a written change.</p></div><div class="tool-card"><h4>Unclaimed credits and rebates</h4><p>Penalties and rebates that are never claimed.</p></div><div class="tool-card"><h4>Off-contract buying</h4><p>Buying outside the contract, which weakens volume and leverage.</p></div><div class="tool-card"><h4>One-way indexation</h4><p>Prices follow an index up but are never reduced when the index falls.</p></div><div class="tool-card"><h4>Silent renewal</h4><p>Contracts renew automatically without a review of the market.</p></div></div>
     </div>
 
     <div class="tab-panel" id="cmt-m3">
@@ -881,7 +1609,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     </div>
 
     <div class="tab-panel" id="srisk-r2">
-      <div class="section-intro"><h2>Risk Taxonomy</h2><p><strong>Core idea:</strong> eight types of supply risk, each with its own causes, warning signs and ways to reduce it. Score each one on the same scale.</p></div><h3>1 · Eight Risk Types (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⚡</div><div><div class="expand-name">Supply Disruption</div><div class="expand-sub">Interruption to the flow of parts</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> capacity limits, natural disasters, factory incidents, freight problems, material shortages. <strong>Warning signs:</strong> longer quoted lead times, allocation notices, more expediting. <strong>Reduce by:</strong> safety stock, second sources, alternate freight routes, sharing forecasts, capacity agreements.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">✗</div><div><div class="expand-name">Quality</div><div class="expand-sub">Parts that do not meet specification</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> weak process control, material variation, staff turnover, capacity pressure. <strong>Warning signs:</strong> rising rejection rates, more corrective actions, audit findings. <strong>Reduce by:</strong> incoming inspection, audits, first-article inspection, supplier development.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Financial</div><div class="expand-sub">Supplier financial distress or failure</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> high debt, thin margins, loss of a big customer. <strong>Warning signs:</strong> requests for faster payment or deposits, credit downgrades, less investment. <strong>Reduce by:</strong> yearly financial checks for critical suppliers, second sources, ownership of critical tooling.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⊕</div><div><div class="expand-name">Geopolitical and Trade</div><div class="expand-sub">Tariffs, export controls, sanctions, conflict</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Examples for us:</strong> US tariffs on imports from NZ; US export rules (EAR) on products with US-origin chips; the NZ Strategic Goods List for our own exports; China's controls on gallium, germanium and rare earths. <strong>Reduce by:</strong> classifying parts correctly, checking origin, spreading supply across regions, watching policy changes.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">§</div><div><div class="expand-name">Regulatory and Compliance</div><div class="expand-sub">Supplier fails to meet legal requirements</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Examples:</strong> RoHS and REACH substances, conflict minerals, forced labour (US UFLPA; EU Forced Labour Regulation from December 2027). <strong>Warning signs:</strong> slow or missing declarations, certificates that cannot be verified. <strong>Reduce by:</strong> declarations at onboarding, contract clauses, audits.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⌘</div><div><div class="expand-name">Cyber and Data</div><div class="expand-sub">A breach at a supplier affects us</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> shared systems, design files sent to suppliers, supplier access to our network. <strong>Reduce by:</strong> security questionnaires (ISO 27001 or NIST based), sharing only what is needed, incident notification clauses.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">♻</div><div><div class="expand-name">ESG and Reputation</div><div class="expand-sub">Supplier practices damage our reputation</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> labour abuse, environmental damage, corruption at the supplier or below. <strong>Warning signs:</strong> NGO or media reports, audit findings. <strong>Reduce by:</strong> supplier code of conduct, risk-based audits, traceability.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">◉</div><div><div class="expand-name">Concentration</div><div class="expand-sub">Too much depends on one source, place or route</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> single-maker parts, technology lock-in, suppliers clustered in one region. <strong>Warning signs:</strong> a high share of single-source parts in the bill of materials. <strong>Reduce by:</strong> approved alternates at design, second sources, strategic stock.</p></div></div></div><h3>2 · Scoring Scale</h3><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Score</th><th>Probability (per year)</th><th>Impact</th></tr></thead><tbody><tr><td>1</td><td>Rare: less than 5%</td><td>Negligible: no effect on customers</td></tr><tr><td>2</td><td>Unlikely: 5–15%</td><td>Minor: short delay, absorbed by stock</td></tr><tr><td>3</td><td>Possible: 15–35%</td><td>Moderate: up to 1 week of lost production</td></tr><tr><td>4</td><td>Likely: 35–65%</td><td>Major: 1–4 weeks lost, or late customer deliveries</td></tr><tr><td>5</td><td>Almost certain: over 65%</td><td>Severe: over 4 weeks lost, or shipments blocked</td></tr></tbody></table></div><p style="font-size:13px;color:var(--muted);margin-bottom:16px">The bands above are an example. Agree your own definitions once and use them every time. Risk score = probability score × impact score.</p><h3>3 · Leading Indicators and Review Cadence</h3><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Risk type</th><th>Leading indicators</th><th>Suggested cadence</th></tr></thead><tbody><tr><td>Supply disruption</td><td>Lead-time trends, allocation notices, capacity news</td><td>Monthly</td></tr><tr><td>Quality</td><td>Rejection rate, corrective actions, customer returns</td><td>Monthly</td></tr><tr><td>Financial</td><td>Credit rating, payment requests, results</td><td>Quarterly, and when events occur</td></tr><tr><td>Geopolitical and trade</td><td>Tariff and export-control announcements, sanctions lists</td><td>Quarterly, and when events occur</td></tr><tr><td>Compliance and ESG</td><td>Declarations, audit findings, UFLPA entity list updates, media</td><td>Yearly, and when events occur</td></tr></tbody></table></div>
+      <div class="section-intro"><h2>Risk Taxonomy</h2><p><strong>Core idea:</strong> eight types of supply risk, each with its own causes, warning signs and ways to reduce it. Score each one on the same scale.</p></div><h3>1 · Eight Risk Types (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⚡</div><div><div class="expand-name">Supply Disruption</div><div class="expand-sub">Interruption to the flow of parts</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> capacity limits, natural disasters, factory incidents, freight problems, material shortages. <strong>Warning signs:</strong> longer quoted lead times, allocation notices, more expediting. <strong>Reduce by:</strong> safety stock, second sources, alternate freight routes, sharing forecasts, capacity agreements.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">✗</div><div><div class="expand-name">Quality</div><div class="expand-sub">Parts that do not meet specification</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> weak process control, material variation, staff turnover, capacity pressure. <strong>Warning signs:</strong> rising rejection rates, more corrective actions, audit findings. <strong>Reduce by:</strong> incoming inspection, audits, first-article inspection, supplier development.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">$</div><div><div class="expand-name">Financial</div><div class="expand-sub">Supplier financial distress or failure</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> high debt, thin margins, loss of a big customer. <strong>Warning signs:</strong> requests for faster payment or deposits, credit downgrades, less investment. <strong>Reduce by:</strong> yearly financial checks for critical suppliers, second sources, ownership of critical tooling.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⊕</div><div><div class="expand-name">Geopolitical and Trade</div><div class="expand-sub">Tariffs, export controls, sanctions, conflict</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Examples for us:</strong> US tariffs on imports from NZ; US export rules (EAR) on products with US-origin chips; the NZ Strategic Goods List for our own exports; China's controls on gallium, germanium and rare earths. <strong>Reduce by:</strong> classifying parts correctly, checking origin, spreading supply across regions, watching policy changes.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">§</div><div><div class="expand-name">Regulatory and Compliance</div><div class="expand-sub">Supplier fails to meet legal requirements</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Examples:</strong> RoHS and REACH substances, conflict minerals, forced labour (US UFLPA; EU Forced Labour Regulation from December 2027). <strong>Warning signs:</strong> slow or missing declarations, certificates that cannot be verified. <strong>Reduce by:</strong> declarations at onboarding, contract clauses, audits.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⌘</div><div><div class="expand-name">Cyber and Data</div><div class="expand-sub">A breach at a supplier affects us</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> shared systems, design files sent to suppliers, supplier access to our network. <strong>Reduce by:</strong> security questionnaires (ISO 27001 or NIST based), sharing only what is needed, incident notification clauses.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">♻</div><div><div class="expand-name">ESG and Reputation</div><div class="expand-sub">Supplier practices damage our reputation</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> labour abuse, environmental damage, corruption at the supplier or below. <strong>Warning signs:</strong> NGO or media reports, audit findings. <strong>Reduce by:</strong> supplier code of conduct, risk-based audits, traceability.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">◉</div><div><div class="expand-name">Concentration</div><div class="expand-sub">Too much depends on one source, place or route</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Causes:</strong> single-maker parts, technology lock-in, suppliers clustered in one region. <strong>Warning signs:</strong> a high share of single-source parts in the bill of materials. <strong>Reduce by:</strong> approved alternates at design, second sources, strategic stock.</p></div></div></div><h3>2 · Scoring Scale</h3><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Score</th><th>Probability (per year)</th><th>Impact</th></tr></thead><tbody><tr><td>1</td><td>Rare: less than 5%</td><td>Negligible: no effect on customers</td></tr><tr><td>2</td><td>Unlikely: 5–15%</td><td>Minor: short delay, absorbed by stock</td></tr><tr><td>3</td><td>Possible: 15–35%</td><td>Moderate: up to 1 week of lost production</td></tr><tr><td>4</td><td>Likely: 35–65%</td><td>Major: 1–4 weeks lost, or late customer deliveries</td></tr><tr><td>5</td><td>Almost certain: over 65%</td><td>Severe: over 4 weeks lost, or shipments blocked</td></tr></tbody></table></div><p style="font-size:13px;color:var(--muted);margin-bottom:16px">The bands above are an example. Agree your own definitions once and use them every time. Risk score = probability score × impact score.</p><h3>3 · Leading Indicators and Review Cadence</h3><div class="table-scroll"><table class="comparison-table"><thead><tr><th>Risk type</th><th>Leading indicators</th><th>Suggested cadence</th></tr></thead><tbody><tr><td>Supply disruption</td><td>Lead-time trends, allocation notices, capacity news</td><td>Monthly</td></tr><tr><td>Quality</td><td>Rejection rate, corrective actions, customer returns</td><td>Monthly</td></tr><tr><td>Financial</td><td>Credit rating, payment requests, results</td><td>Quarterly, and when events occur</td></tr><tr><td>Geopolitical and trade</td><td>Tariff and export-control announcements, sanctions lists</td><td>Quarterly, and when events occur</td></tr><tr><td>Compliance and ESG</td><td>Declarations, audit findings, UFLPA entity list updates, media</td><td>Yearly, and when events occur</td></tr></tbody></table></div>
     </div>
 
     <div class="tab-panel" id="srisk-r3">
@@ -936,7 +1664,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     </div>
 
     <div class="tab-panel" id="scm-sc2">
-      <div class="section-intro"><h2>Cost Architecture</h2><p><strong>Core idea:</strong> six layers of cost, from materials to margin. Build each layer from outside data and our own engineering knowledge.</p></div><h3>1 · Six Cost Layers (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">◈</div><div><div class="expand-name">Direct Materials</div><div class="expand-sub">Usually the largest layer for manufactured parts</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Build from the bill of materials: every component and raw material, at market price, plus a yield or scrap factor, plus the effect of minimum order quantities.</p><p><strong>Data sources:</strong> London Metal Exchange (metals), chemical and polymer price services, distributor price lists (for example Digi-Key, Mouser, Arrow) for electronic parts, and industry price trackers for memory and semiconductors.</p><p><strong>Watch for:</strong> material substitutions without notice, and parts near end of life.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⚒</div><div><div class="expand-name">Direct Labour</div><div class="expand-sub">Process time × fully loaded labour rate</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Process time comes from engineering estimates, time studies or similar parts. Labour rates differ greatly by country; the same assembly can cost many times more in one country than in another.</p><p><strong>Data sources:</strong> ILO wage data, regional salary surveys, published contract manufacturer rates.</p><p><strong>Watch for:</strong> skill premiums, shift and overtime premiums, and automation that moves cost from labour to machines.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">⚙</div><div><div class="expand-name">Manufacturing Overhead</div><div class="expand-sub">Factory costs applied as a burden rate</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Facility, utilities, depreciation, maintenance, quality and supervision. Usually applied as a percentage of labour cost or per machine hour.</p><p><strong>Indicative burden rates (vs. direct labour):</strong> electronics contract manufacturing 80–140%, precision machining 150–250%, high-volume plastics 60–100%. These vary with automation and utilisation.</p><p><strong>Watch for:</strong> high overhead caused by low utilisation. That is the supplier's problem to fix, not ours to pay for.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⚑</div><div><div class="expand-name">Tooling and NRE</div><div class="expand-sub">One-off engineering, tooling and qualification</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Design, moulds, fixtures, test equipment and first-article qualification. Paid once, or spread over the contract volume.</p><p><strong>Key questions:</strong> who owns the tooling? Who pays to maintain it? What if the volume is lower than planned?</p><p><strong>Note:</strong> buyer-owned tooling can move to another supplier. Supplier-owned tooling creates lock-in.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⇢</div><div><div class="expand-name">Freight and Logistics</div><div class="expand-sub">Getting the part to our dock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Freight, insurance, duty, packaging and handling. Often underestimated for heavy or bulky parts, and for long routes like ours.</p><p><strong>Data sources:</strong> container and air freight rate indices, freight forwarder quotes, NZ Customs tariff.</p><p><strong>Watch for:</strong> delivered (DDP) prices that hide a freight margin.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">%</div><div><div class="expand-name">SG&amp;A and Margin</div><div class="expand-sub">The supplier's overhead and a fair profit</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Selling, general and administrative costs (indicatively 5–15% of revenue for manufacturers) plus a profit margin (indicatively 5–15%, higher for specialised or IP-rich suppliers).</p><p><strong>Data sources:</strong> annual reports of listed competitors, industry financial benchmarks.</p><p><strong>Note:</strong> a supplier with high margins in a competitive category either adds real value or has not faced enough competition.</p></div></div></div><div class="highlight-box"><h4>Where Should-Cost Works Best for Us</h4><p>High fit: PCBs (layers, area, panel use), cable and wire harnesses, sheet metal, machined and moulded parts, labels and packaging, simple assemblies. Low fit: standard semiconductors and other branded components, where price is set by the market; use distributor prices, price history and market reports instead.</p></div>
+      <div class="section-intro"><h2>Cost Architecture</h2><p><strong>Core idea:</strong> six layers of cost, from materials to margin. Build each layer from outside data and our own engineering knowledge.</p></div><h3>1 · Six Cost Layers (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">◈</div><div><div class="expand-name">Direct Materials</div><div class="expand-sub">Usually the largest layer for manufactured parts</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Build from the bill of materials: every component and raw material, at market price, plus a yield or scrap factor, plus the effect of minimum order quantities.</p><p><strong>Data sources:</strong> London Metal Exchange (metals), chemical and polymer price services, distributor price lists (for example Digi-Key, Mouser, Arrow) for electronic parts, and industry price trackers for memory and semiconductors.</p><p><strong>Watch for:</strong> material substitutions without notice, and parts near end of life.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">⚒</div><div><div class="expand-name">Direct Labour</div><div class="expand-sub">Process time × fully loaded labour rate</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Process time comes from engineering estimates, time studies or similar parts. Labour rates differ greatly by country; the same assembly can cost many times more in one country than in another.</p><p><strong>Data sources:</strong> ILO wage data, regional salary surveys, published contract manufacturer rates.</p><p><strong>Watch for:</strong> skill premiums, shift and overtime premiums, and automation that moves cost from labour to machines.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">⚙</div><div><div class="expand-name">Manufacturing Overhead</div><div class="expand-sub">Factory costs applied as a burden rate</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Facility, utilities, depreciation, maintenance, quality and supervision. Usually applied as a percentage of labour cost or per machine hour.</p><p><strong>Indicative burden rates (vs. direct labour):</strong> electronics contract manufacturing 80–140%, precision machining 150–250%, high-volume plastics 60–100%. These vary with automation and utilisation.</p><p><strong>Watch for:</strong> high overhead caused by low utilisation. That is the supplier's problem to fix, not ours to pay for.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⚑</div><div><div class="expand-name">Tooling and NRE</div><div class="expand-sub">One-off engineering, tooling and qualification</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Design, moulds, fixtures, test equipment and first-article qualification. Paid once, or spread over the contract volume.</p><p><strong>Key questions:</strong> who owns the tooling? Who pays to maintain it? What if the volume is lower than planned?</p><p><strong>Note:</strong> buyer-owned tooling can move to another supplier. Supplier-owned tooling creates lock-in.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⇢</div><div><div class="expand-name">Freight and Logistics</div><div class="expand-sub">Getting the part to our dock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Freight, insurance, duty, packaging and handling. Often underestimated for heavy or bulky parts, and for long routes like ours.</p><p><strong>Data sources:</strong> container and air freight rate indices, freight forwarder quotes, NZ Customs tariff.</p><p><strong>Watch for:</strong> delivered (DDP) prices that hide a freight margin.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">%</div><div><div class="expand-name">SG&amp;A and Margin</div><div class="expand-sub">The supplier's overhead and a fair profit</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Selling, general and administrative costs (indicatively 5–15% of revenue for manufacturers) plus a profit margin (indicatively 5–15%, higher for specialised or IP-rich suppliers).</p><p><strong>Data sources:</strong> annual reports of listed competitors, industry financial benchmarks.</p><p><strong>Note:</strong> a supplier with high margins in a competitive category either adds real value or has not faced enough competition.</p></div></div></div><div class="highlight-box"><h4>Where Should-Cost Works Best for Us</h4><p>High fit: PCBs (layers, area, panel use), cable and wire harnesses, sheet metal, machined and moulded parts, labels and packaging, simple assemblies. Low fit: standard semiconductors and other branded components, where price is set by the market; use distributor prices, price history and market reports instead.</p></div>
     </div>
 
     <div class="tab-panel" id="scm-sc3">
@@ -1104,7 +1832,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     </div>
 
     <div class="tab-panel" id="inv-i2">
-      <div class="section-intro"><h2>Core Mechanics</h2><p><strong>Core idea:</strong> a few simple models make the trade-offs visible. Their value is in showing what each choice costs, not in decimal precision.</p></div><h3>1 · Planning Models (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">∑</div><div><div class="expand-name">Economic Order Quantity (EOQ)</div><div class="expand-sub">EOQ = √(2DS ÷ H)</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>D = annual demand, S = fixed cost per order, H = holding cost per unit per year. EOQ is the order size with the lowest total ordering and holding cost.</p><p><strong>Use it for:</strong> a starting point for order size, and to show the cost of a supplier's minimum order quantity.</p><p><strong>Limits:</strong> it assumes stable demand and no price breaks. Adjust for MOQs, pack sizes and shelf life.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">σ</div><div><div class="expand-name">Safety Stock and Service Level</div><div class="expand-sub">SS = Z × σd × √LT</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Z = service factor (1.65 for 95%, 2.33 for 99%), σd = standard deviation of demand per period, LT = lead time in periods. Extended versions also include lead-time variability, which often matters more.</p><p><strong>Key point:</strong> moving from 95% to 99% service needs about 40% more safety stock; 99.9% needs almost twice as much.</p><p><strong>For procurement:</strong> reducing lead-time variability cuts safety stock directly. Measure delivery consistency, not only on-time delivery.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">↺</div><div><div class="expand-name">Reorder Point (ROP)</div><div class="expand-sub">ROP = average demand × lead time + safety stock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>When the stock position (on hand + on order − allocated) falls to the reorder point, a new order is triggered.</p><p><strong>Watch:</strong> use stock position, not stock on hand, or you will order twice. Update the reorder point immediately when a lead time changes.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">▦</div><div><div class="expand-name">ABC / XYZ Segmentation</div><div class="expand-sub">Value × variability</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>ABC ranks items by annual value (A ≈ top 80% of value, B next 15%, C last 5%). XYZ ranks by demand variability (X stable, Y seasonal or trending, Z erratic).</p><p><strong>Policies:</strong> AX = automated statistical replenishment and long-term agreements with releases. AZ = human planning, flexibility clauses, supplier buffers. CX = min/max, kanban or supplier-managed stock. CZ = consider buying to order only.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⚖</div><div><div class="expand-name">MOQ and Price-Break Economics</div><div class="expand-sub">Saving vs. extra holding cost</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Compare the price saving on annual volume with the extra holding cost of the larger order: extra average stock × holding rate (typically 20–30% per year). Include obsolescence risk for parts with short lifecycles.</p><p><strong>Rule of thumb:</strong> if a price break forces more than 3–4 extra months of stock for a saving below 5%, it usually does not pay. Counter-offer: the break price for a committed annual volume with scheduled releases.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">⇄</div><div><div class="expand-name">VMI, Consignment and Buffer Agreements</div><div class="expand-sub">Who holds and funds the stock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Vendor-managed inventory (VMI):</strong> the supplier plans and refills stock at our site within agreed limits. <strong>Consignment:</strong> stock at our site stays the supplier's until we use it. <strong>Buffer agreement:</strong> the supplier holds agreed stock for us, paid for by a volume commitment or a fee.</p><p><strong>The honest trade:</strong> all three move cost or risk to the supplier, who will price it in. It only creates real savings when the supplier can hold the stock more cheaply than we can.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⏏</div><div><div class="expand-name">Last-Time Buy (LTB)</div><div class="expand-sub">The final purchase before end of life</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>The quantity must cover remaining production, service and warranty needs for the whole support period, often 5–10 years for industrial electronics. Build it from the production forecast, expected field failures, yield loss and a safety margin.</p><p><strong>Before buying:</strong> check alternatives: compatible replacement parts, stock at distributors, die banking or a redesign. An LTB is a long bet with no value if it is wrong; it needs sign-off from engineering, product, finance and procurement.</p></div></div></div>
+      <div class="section-intro"><h2>Core Mechanics</h2><p><strong>Core idea:</strong> a few simple models make the trade-offs visible. Their value is in showing what each choice costs, not in decimal precision.</p></div><h3>1 · Planning Models (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">∑</div><div><div class="expand-name">Economic Order Quantity (EOQ)</div><div class="expand-sub">EOQ = √(2DS ÷ H)</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>D = annual demand, S = fixed cost per order, H = holding cost per unit per year. EOQ is the order size with the lowest total ordering and holding cost.</p><p><strong>Use it for:</strong> a starting point for order size, and to show the cost of a supplier's minimum order quantity.</p><p><strong>Limits:</strong> it assumes stable demand and no price breaks. Adjust for MOQs, pack sizes and shelf life.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">σ</div><div><div class="expand-name">Safety Stock and Service Level</div><div class="expand-sub">SS = Z × σd × √LT</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Z = service factor (1.65 for 95%, 2.33 for 99%), σd = standard deviation of demand per period, LT = lead time in periods. Extended versions also include lead-time variability, which often matters more.</p><p><strong>Key point:</strong> moving from 95% to 99% service needs about 40% more safety stock; 99.9% needs almost twice as much.</p><p><strong>For procurement:</strong> reducing lead-time variability cuts safety stock directly. Measure delivery consistency, not only on-time delivery.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">↺</div><div><div class="expand-name">Reorder Point (ROP)</div><div class="expand-sub">ROP = average demand × lead time + safety stock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>When the stock position (on hand + on order − allocated) falls to the reorder point, a new order is triggered.</p><p><strong>Watch:</strong> use stock position, not stock on hand, or you will order twice. Update the reorder point immediately when a lead time changes.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">▦</div><div><div class="expand-name">ABC / XYZ Segmentation</div><div class="expand-sub">Value × variability</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>ABC ranks items by annual value (A ≈ top 80% of value, B next 15%, C last 5%). XYZ ranks by demand variability (X stable, Y seasonal or trending, Z erratic).</p><p><strong>Policies:</strong> AX = automated statistical replenishment and long-term agreements with releases. AZ = human planning, flexibility clauses, supplier buffers. CX = min/max, kanban or supplier-managed stock. CZ = consider buying to order only.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">⚖</div><div><div class="expand-name">MOQ and Price-Break Economics</div><div class="expand-sub">Saving vs. extra holding cost</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Compare the price saving on annual volume with the extra holding cost of the larger order: extra average stock × holding rate (typically 20–30% per year). Include obsolescence risk for parts with short lifecycles.</p><p><strong>Rule of thumb:</strong> if a price break forces more than 3–4 extra months of stock for a saving below 5%, it usually does not pay. Counter-offer: the break price for a committed annual volume with scheduled releases.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">⇄</div><div><div class="expand-name">VMI, Consignment and Buffer Agreements</div><div class="expand-sub">Who holds and funds the stock</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p><strong>Vendor-managed inventory (VMI):</strong> the supplier plans and refills stock at our site within agreed limits. <strong>Consignment:</strong> stock at our site stays the supplier's until we use it. <strong>Buffer agreement:</strong> the supplier holds agreed stock for us, paid for by a volume commitment or a fee.</p><p><strong>The honest trade:</strong> all three move cost or risk to the supplier, who will price it in. It only creates real savings when the supplier can hold the stock more cheaply than we can.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⏏</div><div><div class="expand-name">Last-Time Buy (LTB)</div><div class="expand-sub">The final purchase before end of life</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>The quantity must cover remaining production, service and warranty needs for the whole support period, often 5–10 years for industrial electronics. Build it from the production forecast, expected field failures, yield loss and a safety margin.</p><p><strong>Before buying:</strong> check alternatives: compatible replacement parts, stock at distributors, die banking or a redesign. An LTB is a long bet with no value if it is wrong; it needs sign-off from engineering, product, finance and procurement.</p></div></div></div>
     </div>
 
     <div class="tab-panel" id="inv-i3">
@@ -1131,7 +1859,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     </div>
 
     <div class="tab-panel" id="res-e2">
-      <div class="section-intro"><h2>Resilience Levers</h2><p><strong>Core idea:</strong> seven types of intervention. None is right everywhere. Each costs money, complexity or leverage, and should be matched to the exposure it reduces.</p></div><h3>1 · Seven Levers (click to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">⇉</div><div><div class="expand-name">Multi-Sourcing and Qualification Depth</div><div class="expand-sub">Two or more qualified, active sources</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>The strongest structural lever: suppliers on different paths (different countries, different sub-suppliers), all qualified and receiving volume. Variants: full dual source (both active), warm alternate (qualified, small share), cold alternate (qualified once, inactive: the weakest).</p><p><strong>Cost:</strong> duplicated tooling and qualification, split volume. <strong>Fit:</strong> critical parts where TTR is longer than TTS.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">▣</div><div><div class="expand-name">Strategic Buffers</div><div class="expand-sub">Stock held specifically against disruption</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Sized from the gap between TTS and TTR. Options: our own stock, stock held by the supplier under contract, or stock at a third party. For electronics, die banking (holding wafers or dies before packaging) gives long cover at lower cost and lower obsolescence risk.</p><p><strong>Discipline:</strong> keep strategic stock separate. If it is used to cover forecast errors, it will be gone when the disruption comes.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⊕</div><div><div class="expand-name">Geographic and Logistics Diversification</div><div class="expand-sub">Avoiding correlated exposure</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Avoid depending on one country for any part family. Qualify alternate ports and freight routes. For a NZ site, inbound freight is a primary risk: routes are long, often transhipped, with limited capacity.</p><p><strong>Trade-off:</strong> suppliers closer to home often cost more. Use them for the critical path, not for everything.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">§</div><div><div class="expand-name">Contractual Flexibility and Capacity Rights</div><div class="expand-sub">Resilience written into contracts</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Flexibility bands (for example ±25% at 8 weeks), capacity reservation, allocation priority in shortages, disclosure of sub-tier sources and notice of disruptions within defined hours.</p><p><strong>Timing:</strong> these terms can only be won in normal times, during sourcing events. They cannot be obtained in a crisis.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">✎</div><div><div class="expand-name">Design for Resilience</div><div class="expand-sub">Choosing resilient parts at the design stage</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Prefer parts with several makers and standard packages. Approve alternate parts in the bill of materials at design. Use common parts across products to pool demand.</p><p><strong>Mechanism:</strong> a sourcing-risk check in new product development. Every new single-source part needs a reason and a plan before design freeze.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">◎</div><div><div class="expand-name">Sensing and Early Warning</div><div class="expand-sub">Detecting problems sooner</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Supplier financial monitoring, end-of-life and change notices, watch on geopolitical and weather events at concentrated locations, and lead-time trends (a rising quoted lead time is often the first sign of allocation).</p><p><strong>Proportion:</strong> watch the critical-path map closely, not everything.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⌂</div><div><div class="expand-name">Site Continuity</div><div class="expand-sub">Protecting our own factory</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Our single NZ site is exposed to earthquakes, fire, flood, power cuts and IT failures. Measures: a business continuity plan, seismic assessment, insurance including business interruption, backup power, IT recovery, off-site copies of critical data, and options to build elsewhere in an emergency.</p><p><strong>Also:</strong> a plan to inform customers quickly, and priority order for customers if capacity is limited.</p></div></div></div>
+      <div class="section-intro"><h2>Resilience Levers</h2><p><strong>Core idea:</strong> seven types of intervention. None is right everywhere. Each costs money, complexity or leverage, and should be matched to the exposure it reduces.</p></div><h3>1 · Seven Levers (tap to expand)</h3><div class="expand-list"><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--gold)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(140,109,31,0.10);color:var(--gold)">⇉</div><div><div class="expand-name">Multi-Sourcing and Qualification Depth</div><div class="expand-sub">Two or more qualified, active sources</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>The strongest structural lever: suppliers on different paths (different countries, different sub-suppliers), all qualified and receiving volume. Variants: full dual source (both active), warm alternate (qualified, small share), cold alternate (qualified once, inactive: the weakest).</p><p><strong>Cost:</strong> duplicated tooling and qualification, split volume. <strong>Fit:</strong> critical parts where TTR is longer than TTS.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--blue)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(74,127,165,0.12);color:var(--blue)">▣</div><div><div class="expand-name">Strategic Buffers</div><div class="expand-sub">Stock held specifically against disruption</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Sized from the gap between TTS and TTR. Options: our own stock, stock held by the supplier under contract, or stock at a third party. For electronics, die banking (holding wafers or dies before packaging) gives long cover at lower cost and lower obsolescence risk.</p><p><strong>Discipline:</strong> keep strategic stock separate. If it is used to cover forecast errors, it will be gone when the disruption comes.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--teal)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(58,142,142,0.12);color:var(--teal)">⊕</div><div><div class="expand-name">Geographic and Logistics Diversification</div><div class="expand-sub">Avoiding correlated exposure</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Avoid depending on one country for any part family. Qualify alternate ports and freight routes. For a NZ site, inbound freight is a primary risk: routes are long, often transhipped, with limited capacity.</p><p><strong>Trade-off:</strong> suppliers closer to home often cost more. Use them for the critical path, not for everything.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--purple)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(126,110,170,0.12);color:var(--purple)">§</div><div><div class="expand-name">Contractual Flexibility and Capacity Rights</div><div class="expand-sub">Resilience written into contracts</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Flexibility bands (for example ±25% at 8 weeks), capacity reservation, allocation priority in shortages, disclosure of sub-tier sources and notice of disruptions within defined hours.</p><p><strong>Timing:</strong> these terms can only be won in normal times, during sourcing events. They cannot be obtained in a crisis.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--green)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(90,158,111,0.12);color:var(--green)">✎</div><div><div class="expand-name">Design for Resilience</div><div class="expand-sub">Choosing resilient parts at the design stage</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Prefer parts with several makers and standard packages. Approve alternate parts in the bill of materials at design. Use common parts across products to pool demand.</p><p><strong>Mechanism:</strong> a sourcing-risk check in new product development. Every new single-source part needs a reason and a plan before design freeze.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--orange)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,122,58,0.12);color:var(--orange)">◎</div><div><div class="expand-name">Sensing and Early Warning</div><div class="expand-sub">Detecting problems sooner</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Supplier financial monitoring, end-of-life and change notices, watch on geopolitical and weather events at concentrated locations, and lead-time trends (a rising quoted lead time is often the first sign of allocation).</p><p><strong>Proportion:</strong> watch the critical-path map closely, not everything.</p></div></div><div class="expand-item"><div class="expand-header" role="button" tabindex="0" aria-expanded="false" onclick="toggleExpand(this)" onkeydown="expandKeydown(event,this)"><div class="expand-stripe" style="background:var(--red)"></div><div class="expand-title-area"><div class="expand-icon" style="background:rgba(192,80,77,0.12);color:var(--red)">⌂</div><div><div class="expand-name">Site Continuity</div><div class="expand-sub">Protecting our own factory</div></div></div><div class="expand-toggle">+</div></div><div class="expand-body"><p>Our single NZ site is exposed to earthquakes, fire, flood, power cuts and IT failures. Measures: a business continuity plan, seismic assessment, insurance including business interruption, backup power, IT recovery, off-site copies of critical data, and options to build elsewhere in an emergency.</p><p><strong>Also:</strong> a plan to inform customers quickly, and priority order for customers if capacity is limited.</p></div></div></div>
     </div>
 
     <div class="tab-panel" id="res-e3">
@@ -1235,7 +1963,7 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     <div class="tab-panel active" id="apx-a1">
       <div class="apx-section">
         <div class="section-intro"><h2>Incoterms 2020</h2><p>Who pays, who arranges, and — most importantly — where risk transfers. The risk point and the cost point are not always the same place.</p></div>
-        <table class="comparison-table">
+        <table class="comparison-table incoterms-table">
           <thead><tr><th>Term</th><th>Seller's Obligation Ends</th><th>Risk Transfers</th><th>Main Carriage Paid By</th><th>Insurance</th></tr></thead>
           <tbody>
             <tr><td><strong>EXW</strong> Ex Works</td><td>Goods made available at seller's premises</td><td>At seller's door</td><td>Buyer</td><td>Buyer's choice</td></tr>
@@ -1366,20 +2094,78 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
 
 <script>
   let suppressHashUpdate = false;
+  const PLACE_KEY = 'procurement-place';
+  const MODE_KEY = 'procurement-mode';
+  const PROG_KEY = 'procurement-progress';
+  const BM_KEY = 'procurement-bookmarks';
+  const THEME_KEY = 'procurement-theme';
+  const fwNames = {
+    proc:'Procurement', cat:'Category Management', tco:'TCO Model', neg:'Negotiation',
+    cmt:'Contract Management', srisk:'Supplier Risk', spend:'Spend Analysis',
+    scm:'Should-Cost Model', sse:'Supplier Selection', srm:'SRM Deep Dive',
+    sma:'Supply Market Analysis', inv:'Inventory & Planning', res:'Supply Resilience',
+    sus:'Sustainable Procurement', gov:'Governance & Policy', guide:'Sequences',
+    drill:'Drill', apx:'Appendix', roots:'Root Principles'
+  };
+  /* Study sequence from the Sequences topic, with Procurement first and the reference topics after. */
+  const LEARN_ORDER = ['proc','cat','sma','spend','scm','tco','sse','neg','cmt','srisk','srm','inv','res','sus','gov','roots','guide','drill','apx'];
+
+  function motion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  }
+  function loadJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch (e) { return fallback; }
+  }
+  function indexIsOverlay() {
+    return window.matchMedia('(max-width: 1024px)').matches;
+  }
 
   function scrollToMain() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
-
   function updateHash(fw, tabKey) {
     if (suppressHashUpdate) return;
     const hash = tabKey ? '#' + fw + '/' + tabKey : '#' + fw;
     if (location.hash !== hash) history.replaceState(null, '', hash);
   }
-
   function getActiveTab(fw) {
     const panel = document.querySelector('#fw-' + fw + ' .tab-panel.active');
     return panel ? panel.id.slice(fw.length + 1) : null;
+  }
+  function findTabBtn(fw, tab) {
+    const buttons = document.querySelectorAll('#fw-' + fw + ' .tab-btn');
+    const needle = "showTab('" + fw + "','" + tab + "'";
+    for (let i = 0; i < buttons.length; i++) {
+      if ((buttons[i].getAttribute('onclick') || '').indexOf(needle) !== -1) return buttons[i];
+    }
+    return null;
+  }
+  function cleanTabLabel(text) {
+    return (text || '').replace(/^\s*\d+\s*[·—\-]\s*/, '').replace(/\s+/g, ' ').trim();
+  }
+  function tabLabel(fw, tabKey) {
+    if (!tabKey) return '';
+    const btn = findTabBtn(fw, tabKey);
+    return btn ? cleanTabLabel(btn.textContent) : '';
+  }
+  function stepTitle(fw, tab) {
+    const topic = fwNames[fw] || fw;
+    const label = tab ? tabLabel(fw, tab) : '';
+    return label ? topic + ' · ' + label : topic;
+  }
+  function hideResumeChip() {
+    const chip = document.getElementById('resumeChip');
+    if (chip) chip.hidden = true;
+  }
+  function savePlace() {
+    const fwBtn = document.querySelector('.fw-sel-btn.active');
+    if (!fwBtn) return;
+    const fw = fwBtn.dataset.fw;
+    try { localStorage.setItem(PLACE_KEY, JSON.stringify({ fw: fw, tab: getActiveTab(fw) })); } catch (e) {}
   }
 
   function setNavState(fw) {
@@ -1387,35 +2173,119 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
       const active = b.dataset.fw === fw;
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
+      b.setAttribute('tabindex', active ? '0' : '-1');
     });
+    const active = document.querySelector('.fw-sel-btn.active');
+    const num = document.getElementById('topicNum');
+    const name = document.getElementById('topicName');
+    if (active && num && name) {
+      const n = active.querySelector('.sel-num');
+      const nm = active.querySelector('.sel-name');
+      num.textContent = n ? n.textContent.trim() : '';
+      name.textContent = nm ? nm.textContent.trim() : (fwNames[fw] || fw);
+    }
+    const topicBtn = document.getElementById('topicBtn');
+    if (topicBtn && name) {
+      topicBtn.setAttribute('aria-label', 'Current topic: ' + name.textContent + '. Open the index');
+    }
   }
-
   function setTabState(fw_el, tabId, btn) {
     fw_el.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     fw_el.querySelectorAll('.tab-btn').forEach(b => {
       b.classList.remove('active');
       b.setAttribute('aria-selected', 'false');
+      b.setAttribute('tabindex', '-1');
     });
-    document.getElementById(fw_el.id.replace('fw-', '') + '-' + tabId).classList.add('active');
-    btn.classList.add('active');
-    btn.setAttribute('aria-selected', 'true');
+    const panel = document.getElementById(fw_el.id.replace('fw-', '') + '-' + tabId);
+    if (panel) panel.classList.add('active');
+    if (btn) {
+      btn.classList.add('active');
+      btn.setAttribute('aria-selected', 'true');
+      btn.setAttribute('tabindex', '0');
+    }
+  }
+
+  function scrollActiveTopicIntoView() {
+    const active = document.querySelector('.index-rail .fw-sel-btn.active');
+    const scroller = document.querySelector('.index-scroll');
+    const rail = document.getElementById('indexRail');
+    if (!active || !scroller || !rail) return;
+    const visible = !indexIsOverlay() || rail.classList.contains('open');
+    if (!visible) return;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const btnRect = active.getBoundingClientRect();
+    const delta = btnRect.top - scrollerRect.top - (scroller.clientHeight - btnRect.height) / 2;
+    scroller.scrollBy({ top: delta, behavior: motion() });
+  }
+
+  function setIndexOpen(open) {
+    const rail = document.getElementById('indexRail');
+    const backdrop = document.getElementById('indexBackdrop');
+    const btn = document.getElementById('topicBtn');
+    if (!rail) return;
+    if (!indexIsOverlay()) {
+      rail.classList.add('open');
+      rail.inert = false;
+      rail.setAttribute('aria-hidden', 'false');
+      document.body.classList.remove('index-open');
+      if (backdrop) backdrop.hidden = true;
+      rail.setAttribute('role', 'navigation');
+      rail.removeAttribute('aria-modal');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    const wasOpen = rail.classList.contains('open');
+    rail.classList.toggle('open', !!open);
+    rail.inert = !open;
+    rail.setAttribute('aria-hidden', open ? 'false' : 'true');
+    document.body.classList.toggle('index-open', !!open);
+    if (backdrop) backdrop.hidden = !open;
+    if (open) {
+      rail.setAttribute('role', 'dialog');
+      rail.setAttribute('aria-modal', 'true');
+      rail.setAttribute('aria-label', 'Topics');
+    } else {
+      rail.setAttribute('role', 'navigation');
+      rail.removeAttribute('aria-modal');
+    }
+    if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !wasOpen) {
+      const active = rail.querySelector('.fw-sel-btn.active') || document.getElementById('indexClose');
+      if (active) active.focus();
+    } else if (!open && wasOpen && rail.contains(document.activeElement) && btn) {
+      btn.focus();
+    }
   }
 
   function selectFW(fw, btn, opts) {
     opts = opts || {};
+    const el = document.getElementById('fw-' + fw);
+    if (!el) return;
     document.querySelectorAll('.fw-content').forEach(f => f.classList.remove('active'));
-    document.getElementById('fw-' + fw).classList.add('active');
+    el.classList.add('active');
     setNavState(fw);
+    if (!opts.keepChip) hideResumeChip();
     if (!opts.skipScroll) scrollToMain();
     if (!opts.skipHash) updateHash(fw, getActiveTab(fw));
+    savePlace();
+    scrollActiveTopicIntoView();
+    if (!opts.keepIndex && indexIsOverlay()) setIndexOpen(false);
+    syncChrome();
+    markAllOverflows();
   }
 
   function showTab(fw, tabId, btn, opts) {
     opts = opts || {};
     const fw_el = document.getElementById('fw-' + fw);
+    if (!fw_el) return;
     setTabState(fw_el, tabId, btn);
+    if (!opts.keepChip) hideResumeChip();
     if (!opts.skipScroll) scrollToMain();
     if (!opts.skipHash) updateHash(fw, tabId);
+    savePlace();
+    syncStatusButtons();
+    syncChrome();
+    markAllOverflows();
   }
 
   function applyHash() {
@@ -1427,13 +2297,78 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     const navBtn = document.querySelector('.fw-sel-btn[data-fw="' + fw + '"]');
     if (!navBtn) return;
     suppressHashUpdate = true;
-    selectFW(fw, navBtn, { skipHash: true, skipScroll: true });
+    selectFW(fw, navBtn, { skipHash: true, skipScroll: true, keepIndex: true, keepChip: true });
     if (tabKey) {
-      const tb = document.querySelector('#fw-' + fw + ' .tab-btn[onclick*="\'' + tabKey + '\'"]');
-      if (tb) showTab(fw, tabKey, tb, { skipHash: true, skipScroll: true });
+      const tb = findTabBtn(fw, tabKey);
+      if (tb) showTab(fw, tabKey, tb, { skipHash: true, skipScroll: true, keepChip: true });
     }
     suppressHashUpdate = false;
     scrollToMain();
+  }
+
+  function showResumeChip(fw, tab) {
+    const chip = document.getElementById('resumeChip');
+    if (!chip) return;
+    chip.textContent = 'Resume ' + stepTitle(fw, tab);
+    chip.hidden = false;
+  }
+  function restorePlace() {
+    const saved = loadJSON(PLACE_KEY, null);
+    if (!saved || !saved.fw) return false;
+    const navBtn = document.querySelector('.fw-sel-btn[data-fw="' + saved.fw + '"]');
+    if (!navBtn) return false;
+    selectFW(saved.fw, navBtn, { skipScroll: true, keepIndex: true, keepChip: true });
+    if (saved.tab) {
+      const tb = findTabBtn(saved.fw, saved.tab);
+      if (tb) showTab(saved.fw, saved.tab, tb, { skipScroll: true, keepChip: true });
+    }
+    showResumeChip(saved.fw, saved.tab || getActiveTab(saved.fw));
+    scrollToMain();
+    return true;
+  }
+
+  function setMode(mode) {
+    const lookup = mode === 'lookup';
+    document.body.classList.toggle('mode-learn', !lookup);
+    document.body.classList.toggle('mode-lookup', lookup);
+    document.documentElement.setAttribute('data-mode', lookup ? 'lookup' : 'learn');
+    const learnBtn = document.getElementById('modeLearn');
+    const lookBtn = document.getElementById('modeLookup');
+    if (learnBtn) learnBtn.setAttribute('aria-pressed', lookup ? 'false' : 'true');
+    if (lookBtn) lookBtn.setAttribute('aria-pressed', lookup ? 'true' : 'false');
+    const hint = document.getElementById('indexHint');
+    if (hint) {
+      hint.textContent = lookup
+        ? 'Search above, or open the appendix. Bookmarks and topics are listed below.'
+        : 'Work through topics in study order. Previous and next are at the end of each tab.';
+    }
+    try { localStorage.setItem(MODE_KEY, lookup ? 'lookup' : 'learn'); } catch (e) {}
+  }
+
+  function currentTheme() {
+    const explicit = document.documentElement.getAttribute('data-theme');
+    if (explicit === 'dark' || explicit === 'light') return explicit;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncThemeColor() {
+    const meta = document.getElementById('themeColor');
+    if (meta) meta.setAttribute('content', currentTheme() === 'dark' ? '#161512' : '#f7f6f3');
+  }
+  function syncThemeButton() {
+    const btn = document.getElementById('themeBtn');
+    if (!btn) return;
+    const dark = currentTheme() === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.innerHTML = dark
+      ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+      : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5z"/></svg>';
+  }
+  function toggleTheme() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    syncThemeButton();
+    syncThemeColor();
   }
 
   function toggleReveal(el) { el.classList.toggle('revealed'); }
@@ -1452,14 +2387,12 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
       q.classList.toggle('hidden-fw', fw !== 'all' && q.dataset.qfw !== fw);
     });
   }
-
   function expandKeydown(e, header) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       toggleExpand(header);
     }
   }
-
   function toggleExpand(header) {
     const body = header.parentElement.querySelector('.expand-body');
     const toggle = header.querySelector('.expand-toggle');
@@ -1468,90 +2401,719 @@ html, body { background: #f7f6f3 !important; color: #1e1d1a !important; }
     if (toggle) toggle.textContent = isOpen ? '+' : '−';
     header.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
   }
+  function openExpandChain(el) {
+    if (!el || !el.closest) return;
+    const start = el.classList && el.classList.contains('expand-item') ? el : el.closest('.expand-item');
+    let node = start;
+    while (node) {
+      if (node.classList && node.classList.contains('expand-item')) {
+        const body = node.querySelector('.expand-body');
+        const header = node.querySelector('.expand-header');
+        if (body && !body.classList.contains('open')) {
+          body.classList.add('open');
+          const toggle = node.querySelector('.expand-toggle');
+          if (toggle) toggle.textContent = '−';
+          if (header) header.setAttribute('aria-expanded', 'true');
+        }
+      }
+      node = node.parentElement ? node.parentElement.closest('.expand-item') : null;
+    }
+  }
 
   let searchIndex = null;
-  const fwNames = { proc:'Procurement', cat:'Category Management', tco:'TCO Model', neg:'Negotiation', cmt:'Contract Management', srisk:'Supplier Risk', spend:'Spend Analysis', scm:'Should-Cost Model', sse:'Supplier Selection', srm:'SRM Deep Dive', sma:'Supply Market Analysis', inv:'Inventory & Planning', res:'Supply Resilience', sus:'Sustainable Procurement', gov:'Governance & Policy', guide:'Sequences', drill:'Drill', apx:'Appendix', roots:'Root Principles' };
+  let activeOpt = 0;
+  function plainText(el) {
+    if (!el) return '';
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.bookmark-btn, .tab-tools, script, style').forEach(n => n.remove());
+    return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function textForIndex(el) {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.bookmark-btn, .tab-tools, script, style').forEach(n => n.remove());
+    clone.querySelectorAll('*').forEach(node => node.insertAdjacentText('beforebegin', ' '));
+    return (clone.textContent || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
   function buildSearchIndex() {
     searchIndex = [];
+    const seen = new Set();
+    function push(fw, tabKey, el, title) {
+      if (!el || seen.has(el)) return;
+      seen.add(el);
+      const termEl = el.classList && el.classList.contains('gloss-item') ? el.querySelector('.gloss-term') : null;
+      searchIndex.push({
+        fw: fw,
+        tabKey: tabKey,
+        el: el,
+        title: (title || fwNames[fw] || fw).trim().slice(0, 90),
+        text: textForIndex(el),
+        glossTerm: termEl ? termEl.textContent.trim().toLowerCase() : ''
+      });
+    }
     document.querySelectorAll('.fw-content').forEach(fwEl => {
-      const fw = fwEl.id.replace('fw-','');
+      const fw = fwEl.id.replace('fw-', '');
+      fwEl.querySelectorAll('h2, h3').forEach(h => {
+        if (h.closest('.principle-card, .tool-card, .process-step, .pitfall-item, .expand-item, .info-card, .recall-card, .quiz-item, .seq-step, .formula-card, .tab-tools')) return;
+        const panel = h.closest('.tab-panel');
+        const tabKey = panel ? panel.id.slice(fw.length + 1) : null;
+        push(fw, tabKey, h, plainText(h));
+      });
       fwEl.querySelectorAll('.principle-card, .tool-card, .process-step, .pitfall-item, .expand-item, .info-card, .recall-card, .quiz-item, .seq-step, .formula-card, .gloss-item, tr').forEach(el => {
         if (el.tagName === 'TR' && el.closest('.expand-item, .info-card, .principle-card, .pitfall-item')) return;
         if (el.tagName === 'TR' && !el.querySelector('td')) return;
         const panel = el.closest('.tab-panel');
         const tabKey = panel ? panel.id.slice(fw.length + 1) : null;
-        const h = el.querySelector('h4, h3, .seq-fw-name, .recall-q, .quiz-q, .gloss-term, .formula-name');
+        const h = el.querySelector('h4, h3, .seq-fw-name, .recall-q, .quiz-q, .gloss-term, .formula-name, .expand-name');
         const firstCell = el.tagName === 'TR' ? el.querySelector('td') : null;
-        const title = h ? h.textContent.trim().slice(0,80) : (firstCell ? firstCell.textContent.trim().slice(0,80) : (fwNames[fw] || fw));
-        searchIndex.push({ fw, tabKey, el, title, text: el.textContent.toLowerCase().replace(/\s+/g,' ') });
+        const title = h ? plainText(h).slice(0, 90) : (firstCell ? plainText(firstCell).slice(0, 90) : (fwNames[fw] || fw));
+        push(fw, tabKey, el, title);
       });
     });
   }
+  function scoreHit(item, q) {
+    let score = 0;
+    if (item.glossTerm) {
+      if (item.glossTerm === q) score += 100000;
+      else if (item.glossTerm.indexOf(q) === 0) score += 8000;
+      else if (item.glossTerm.indexOf(q) !== -1) score += 2500;
+    }
+    const title = item.title.toLowerCase();
+    if (title === q) score += 6000;
+    else if (title.indexOf(q) === 0) score += 2500;
+    else if (title.indexOf(q) !== -1) score += 600;
+    return score;
+  }
+  function escHTML(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function highlight(text, q) {
+    const safe = escHTML(text);
+    const qSafe = escHTML(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!qSafe) return safe;
+    return safe.replace(new RegExp(qSafe, 'gi'), function (m) { return '<mark class="hit-mark">' + m + '</mark>'; });
+  }
+  function closeSearch() {
+    const resEl = document.getElementById('searchResults');
+    const inp = document.getElementById('searchInput');
+    if (resEl) {
+      resEl.classList.remove('open');
+      resEl.innerHTML = '';
+    }
+    if (inp) {
+      inp.setAttribute('aria-expanded', 'false');
+      inp.removeAttribute('aria-activedescendant');
+    }
+    activeOpt = 0;
+  }
+  function setActiveOption(options) {
+    options.forEach((opt, i) => opt.setAttribute('aria-selected', i === activeOpt ? 'true' : 'false'));
+    const inp = document.getElementById('searchInput');
+    if (inp && options[activeOpt]) inp.setAttribute('aria-activedescendant', options[activeOpt].id);
+    if (options[activeOpt]) options[activeOpt].scrollIntoView({ block: 'nearest' });
+  }
   function runSearch(q) {
     const resEl = document.getElementById('searchResults');
-    q = q.trim().toLowerCase();
-    if (q.length < 2) { resEl.classList.remove('open'); resEl.innerHTML = ''; return; }
+    const inp = document.getElementById('searchInput');
+    q = (q || '').trim().toLowerCase();
+    if (q.length < 2) { closeSearch(); return; }
     if (!searchIndex) buildSearchIndex();
     const hits = [];
     for (let i = 0; i < searchIndex.length; i++) {
       const idx = searchIndex[i].text.indexOf(q);
-      if (idx > -1) { hits.push({ i, idx }); if (hits.length >= 20) break; }
+      if (idx > -1) hits.push({ i: i, idx: idx, score: scoreHit(searchIndex[i], q), order: i });
     }
-    resEl.innerHTML = hits.map(h => {
+    hits.sort((a, b) => b.score - a.score || a.order - b.order);
+    const top = hits.slice(0, 20);
+    if (!top.length) {
+      resEl.innerHTML = '<div class="search-empty">No matches for "' + escHTML(q) + '"</div>';
+      resEl.classList.add('open');
+      if (inp) inp.setAttribute('aria-expanded', 'true');
+      activeOpt = -1;
+      return;
+    }
+    resEl.innerHTML = top.map((h, n) => {
       const b = searchIndex[h.i];
-      const start = Math.max(0, h.idx - 34);
-      let snip = b.text.slice(start, h.idx + q.length + 70);
-      snip = snip.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-      return '<div class="search-hit" role="option" tabindex="0" onkeydown="searchHitKey(event,' + h.i + ')" onclick="goToHit(' + h.i + ')"><div class="hit-path">' + (fwNames[b.fw]||b.fw) + '</div><div class="hit-title">' + b.title.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</div><div class="hit-snip">…' + snip + '…</div></div>';
-    }).join('') || '<div class="search-empty">No matches for "' + q.replace(/</g,'&lt;') + '"</div>';
+      const start = Math.max(0, h.idx - 36);
+      const snip = b.text.slice(start, h.idx + q.length + 72).trim();
+      const path = stepTitle(b.fw, b.tabKey);
+      return '<div class="search-hit" role="option" id="search-opt-' + n + '" data-i="' + h.i + '" aria-selected="' + (n === 0 ? 'true' : 'false') + '" onclick="goToHit(' + h.i + ')">'
+        + '<div class="hit-path">' + escHTML(path) + '</div>'
+        + '<div class="hit-title">' + highlight(b.title, q) + '</div>'
+        + '<div class="hit-snip">…' + highlight(snip, q) + '…</div></div>';
+    }).join('');
     resEl.classList.add('open');
+    activeOpt = 0;
+    if (inp) {
+      inp.setAttribute('aria-expanded', 'true');
+      inp.setAttribute('aria-activedescendant', 'search-opt-0');
+    }
   }
   function searchHitKey(e, i) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goToHit(i); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeSearch(); }
+  }
+  function onSearchKey(e) {
+    const resEl = document.getElementById('searchResults');
+    if (!resEl) return;
+    const options = [...resEl.querySelectorAll('[role="option"]')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (!options.length) return;
+      e.preventDefault();
+      if (!resEl.classList.contains('open')) { runSearch(e.target.value); return; }
+      if (e.key === 'ArrowDown') activeOpt = Math.min(options.length - 1, activeOpt + 1);
+      else activeOpt = Math.max(0, activeOpt - 1);
+      setActiveOption(options);
+    } else if (e.key === 'Enter') {
+      if (activeOpt >= 0 && options[activeOpt]) {
+        e.preventDefault();
+        goToHit(Number(options[activeOpt].dataset.i));
+      }
+    } else if (e.key === 'Escape') {
+      if (resEl.classList.contains('open')) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeSearch();
+      }
+    }
   }
   function goToHit(i) {
-    const b = searchIndex[i];
+    const b = searchIndex && searchIndex[i];
+    if (!b) return;
     const navBtn = document.querySelector('.fw-sel-btn[data-fw="' + b.fw + '"]');
-    if (navBtn) selectFW(b.fw, navBtn, { skipHash: true });
+    if (navBtn) selectFW(b.fw, navBtn, { skipHash: true, skipScroll: true, keepIndex: true });
     if (b.tabKey) {
-      const tb = document.querySelector('#fw-' + b.fw + ' .tab-btn[onclick*="\'' + b.tabKey + '\'"]');
+      const tb = findTabBtn(b.fw, b.tabKey);
       if (tb) showTab(b.fw, b.tabKey, tb, { skipHash: true, skipScroll: true });
     }
     updateHash(b.fw, b.tabKey);
-    document.getElementById('searchResults').classList.remove('open');
+    openExpandChain(b.el);
+    scrollActiveTopicIntoView();
+    if (indexIsOverlay()) setIndexOpen(false);
     const inp = document.getElementById('searchInput');
-    if (inp) inp.blur();
-    setTimeout(() => {
-      b.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      b.el.classList.add('search-flash');
-      setTimeout(() => b.el.classList.remove('search-flash'), 1800);
-    }, 150);
+    if (inp) inp.value = '';
+    closeSearch();
+    const target = b.el;
+    const run = () => {
+      target.style.scrollMarginTop = '0px';
+      target.scrollIntoView({ behavior: 'auto', block: 'start', inline: 'nearest' });
+      target.classList.add('search-flash');
+      setTimeout(() => target.classList.remove('search-flash'), 1800);
+      if (inp) inp.blur();
+    };
+    requestAnimationFrame(() => requestAnimationFrame(run));
   }
+
+  function syncChrome() {
+    const nav = document.querySelector('.top-nav');
+    if (nav) document.documentElement.style.setProperty('--sticky-h', Math.ceil(nav.getBoundingClientRect().height) + 'px');
+    const tabs = document.querySelector('.fw-content.active .row-clip');
+    const h = tabs ? Math.ceil(tabs.getBoundingClientRect().height) : 0;
+    document.documentElement.style.setProperty('--tabs-h', h + 'px');
+  }
+  function markOverflow(el, host) {
+    if (!el) return;
+    const box = host || el;
+    box.classList.toggle('has-overflow', el.scrollWidth > el.clientWidth + 1);
+  }
+  function markAllOverflows() {
+    document.querySelectorAll('.row-clip').forEach(host => {
+      const row = host.querySelector('.fw-tabs, .tab-bar');
+      if (row && host.closest('.fw-content') && !host.closest('.fw-content').classList.contains('active')) return;
+      markOverflow(row, host);
+    });
+    document.querySelectorAll('.h-scroll').forEach(host => {
+      const row = host.firstElementChild;
+      markOverflow(row, host);
+    });
+    document.querySelectorAll('.table-frame').forEach(frame => {
+      const scroller = frame.querySelector('.table-scroll');
+      if (!scroller) return;
+      const overflow = scroller.scrollWidth > scroller.clientWidth + 2;
+      frame.classList.toggle('can-scroll', overflow);
+      const atEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+      frame.classList.toggle('at-end', atEnd);
+    });
+  }
+
+  function topicStats(fw) {
+    const prog = loadJSON(PROG_KEY, {});
+    const panels = document.querySelectorAll('#fw-' + fw + ' .tab-panel');
+    let done = 0, reviewed = 0;
+    panels.forEach(panel => {
+      const tab = panel.id.slice(fw.length + 1);
+      const st = prog[fw + '/' + tab];
+      if (st === 'done') done++;
+      else if (st === 'reviewed') reviewed++;
+    });
+    return { total: panels.length, done: done, reviewed: reviewed };
+  }
+  function renderProgress() {
+    const prog = loadJSON(PROG_KEY, {});
+    let done = 0, reviewed = 0, total = 0;
+    document.querySelectorAll('.fw-sel-btn').forEach(btn => {
+      const fw = btn.dataset.fw;
+      const stats = topicStats(fw);
+      total += stats.total;
+      done += stats.done;
+      reviewed += stats.reviewed;
+      let meter = btn.querySelector('.topic-meter');
+      let count = btn.querySelector('.topic-count');
+      if (!meter) {
+        meter = document.createElement('span');
+        meter.className = 'topic-meter';
+        meter.setAttribute('role', 'img');
+        btn.appendChild(meter);
+      }
+      if (!count) {
+        count = document.createElement('span');
+        count.className = 'topic-count';
+        btn.appendChild(count);
+      }
+      const dw = stats.total ? (stats.done / stats.total * 100) : 0;
+      const rw = stats.total ? (stats.reviewed / stats.total * 100) : 0;
+      meter.innerHTML = '<span class="done" style="width:' + dw + '%"></span><span class="reviewed" style="width:' + rw + '%"></span>';
+      meter.setAttribute('aria-label', stats.done + ' of ' + stats.total + ' tabs done' + (stats.reviewed ? ', ' + stats.reviewed + ' reviewed' : ''));
+      count.textContent = stats.done + '/' + stats.total;
+    });
+    const overall = document.getElementById('indexOverall');
+    if (overall) overall.textContent = done + ' done · ' + reviewed + ' reviewed · ' + total + ' tabs';
+    syncStatusButtons();
+  }
+  function setStatus(fw, tab, status) {
+    const all = loadJSON(PROG_KEY, {});
+    const key = fw + '/' + tab;
+    if (all[key] === status) delete all[key];
+    else all[key] = status;
+    try { localStorage.setItem(PROG_KEY, JSON.stringify(all)); } catch (e) {}
+    renderProgress();
+  }
+  function syncStatusButtons() {
+    const prog = loadJSON(PROG_KEY, {});
+    document.querySelectorAll('.status-btn').forEach(btn => {
+      const key = btn.dataset.fw + '/' + btn.dataset.tab;
+      const on = prog[key] === btn.dataset.status;
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function cssAttr(value) {
+    return String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+  function byBookmarkId(id) {
+    return document.querySelector('[data-bm="' + cssAttr(id) + '"]');
+  }
+  function loadBookmarks() { return loadJSON(BM_KEY, []); }
+  function syncStars() {
+    const ids = new Set(loadBookmarks().map(b => b.id));
+    document.querySelectorAll('.bookmark-btn').forEach(btn => {
+      const host = btn.closest('[data-bm]');
+      if (!host) return;
+      const on = ids.has(host.dataset.bm);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? '★' : '☆';
+    });
+  }
+  function toggleBookmark(id, force) {
+    const all = loadBookmarks();
+    const idx = all.findIndex(b => b.id === id);
+    const shouldHave = force === true || (force !== false && idx < 0);
+    if (shouldHave && idx < 0) {
+      const host = byBookmarkId(id);
+      if (!host) return;
+      all.push({
+        id: id,
+        fw: host.dataset.bmFw,
+        tab: host.dataset.bmTab || '',
+        title: host.dataset.bmTitle || 'Section'
+      });
+    } else if (!shouldHave && idx >= 0) {
+      all.splice(idx, 1);
+    }
+    try { localStorage.setItem(BM_KEY, JSON.stringify(all)); } catch (e) {}
+    renderBookmarks();
+    syncStars();
+  }
+  function renderBookmarks() {
+    const list = document.getElementById('bookmarkList');
+    if (!list) return;
+    list.textContent = '';
+    const items = loadBookmarks();
+    if (!items.length) {
+      const p = document.createElement('p');
+      p.className = 'bookmark-empty';
+      p.textContent = 'No bookmarks yet. Use the star on a heading.';
+      list.appendChild(p);
+      return;
+    }
+    items.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'bookmark-row';
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'bookmark-go';
+      const title = document.createElement('span');
+      title.className = 'bookmark-title';
+      title.textContent = item.title;
+      const path = document.createElement('span');
+      path.className = 'bookmark-path';
+      path.textContent = stepTitle(item.fw, item.tab);
+      go.append(title, path);
+      go.addEventListener('click', () => goToBookmark(item.id));
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'bookmark-remove';
+      rm.setAttribute('aria-label', 'Remove bookmark ' + item.title);
+      rm.textContent = 'Remove';
+      rm.addEventListener('click', () => toggleBookmark(item.id, false));
+      row.append(go, rm);
+      list.appendChild(row);
+    });
+  }
+  function goToBookmark(id) {
+    const item = loadBookmarks().find(b => b.id === id);
+    if (!item) return;
+    const navBtn = document.querySelector('.fw-sel-btn[data-fw="' + item.fw + '"]');
+    if (navBtn) selectFW(item.fw, navBtn, { keepIndex: true, skipScroll: true });
+    if (item.tab) {
+      const tb = findTabBtn(item.fw, item.tab);
+      if (tb) showTab(item.fw, item.tab, tb, { skipScroll: true });
+    }
+    const host = byBookmarkId(id);
+    if (host) {
+      openExpandChain(host);
+      requestAnimationFrame(() => {
+        host.style.scrollMarginTop = '0px';
+        host.scrollIntoView({ behavior: 'auto', block: 'start', inline: 'nearest' });
+      });
+    }
+    if (indexIsOverlay()) setIndexOpen(false);
+  }
+
+  function slugify(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 64) || 'section';
+  }
+  function installBookmarks() {
+    const seen = {};
+    document.querySelectorAll('.fw-content h2, .fw-content h3, .fw-content h4').forEach(h => {
+      if (h.closest('.tab-tools') || h.querySelector('.bookmark-btn')) return;
+      const place = (function () {
+        const fwEl = h.closest('.fw-content');
+        const panel = h.closest('.tab-panel');
+        const fw = fwEl ? fwEl.id.replace(/^fw-/, '') : '';
+        const tab = panel && fw ? panel.id.slice(fw.length + 1) : '';
+        return { fw: fw, tab: tab };
+      })();
+      const title = h.textContent.replace(/\s+/g, ' ').trim().slice(0, 90);
+      const base = place.fw + '/' + (place.tab || 'page') + '/' + slugify(title);
+      seen[base] = (seen[base] || 0) + 1;
+      const id = seen[base] === 1 ? base : base + '-' + seen[base];
+      h.dataset.bm = id;
+      h.dataset.bmFw = place.fw;
+      h.dataset.bmTab = place.tab || '';
+      h.dataset.bmTitle = title;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bookmark-btn';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Bookmark ' + title);
+      btn.textContent = '☆';
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleBookmark(id);
+      });
+      h.appendChild(btn);
+    });
+    syncStars();
+  }
+
+  function goToStep(step) {
+    const navBtn = document.querySelector('.fw-sel-btn[data-fw="' + step.fw + '"]');
+    if (navBtn) selectFW(step.fw, navBtn);
+    const tb = findTabBtn(step.fw, step.tab);
+    if (tb) showTab(step.fw, step.tab, tb);
+  }
+  function installTabTools() {
+    const steps = [];
+    LEARN_ORDER.forEach(fw => {
+      document.querySelectorAll('#fw-' + fw + ' .tab-panel').forEach(panel => {
+        const tab = panel.id.slice(fw.length + 1);
+        steps.push({ fw: fw, tab: tab, panel: panel });
+      });
+    });
+    steps.forEach((step, i) => {
+      if (step.panel.querySelector('.tab-tools')) return;
+      const tools = document.createElement('div');
+      tools.className = 'tab-tools';
+      const status = document.createElement('div');
+      status.className = 'status-row';
+      const label = document.createElement('span');
+      label.className = 'status-label';
+      label.textContent = 'This tab';
+      status.appendChild(label);
+      ['reviewed', 'done'].forEach(name => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'status-btn';
+        b.dataset.status = name;
+        b.dataset.fw = step.fw;
+        b.dataset.tab = step.tab;
+        b.setAttribute('aria-pressed', 'false');
+        b.textContent = name === 'done' ? 'Done' : 'Reviewed';
+        b.addEventListener('click', () => setStatus(step.fw, step.tab, name));
+        status.appendChild(b);
+      });
+      const walk = document.createElement('div');
+      walk.className = 'learn-walk';
+      const prev = i > 0 ? steps[i - 1] : null;
+      const next = i < steps.length - 1 ? steps[i + 1] : null;
+      if (prev) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'walk-btn walk-prev';
+        const small = document.createElement('small');
+        small.textContent = prev.fw === step.fw ? 'Previous' : 'Previous in the study sequence';
+        const span = document.createElement('span');
+        span.textContent = stepTitle(prev.fw, prev.tab);
+        b.append(small, span);
+        b.addEventListener('click', () => goToStep(prev));
+        walk.appendChild(b);
+      }
+      if (next) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'walk-btn walk-next';
+        const small = document.createElement('small');
+        small.textContent = next.fw === step.fw ? 'Next' : 'Next in the study sequence';
+        const span = document.createElement('span');
+        span.textContent = stepTitle(next.fw, next.tab);
+        b.append(small, span);
+        b.addEventListener('click', () => goToStep(next));
+        walk.appendChild(b);
+      }
+      tools.append(status, walk);
+      step.panel.appendChild(tools);
+    });
+  }
+
+  function bindTablist(tablist) {
+    if (!tablist || tablist.dataset.roving) return;
+    tablist.dataset.roving = '1';
+    tablist.addEventListener('keydown', (e) => {
+      const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+      if (keys.indexOf(e.key) === -1) return;
+      const list = [...tablist.querySelectorAll('[role="tab"]')].filter(t => t.getClientRects().length);
+      const i = list.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      let n = i;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (i + 1) % list.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (i - 1 + list.length) % list.length;
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = list.length - 1;
+      list.forEach(t => t.setAttribute('tabindex', '-1'));
+      list[n].setAttribute('tabindex', '0');
+      list[n].focus();
+      list[n].click();
+    });
+  }
+
+  function prepareChrome() {
+    document.querySelectorAll('.fw-header .tab-bar').forEach(bar => {
+      const header = bar.closest('.fw-header');
+      if (header) header.after(bar);
+    });
+    document.querySelectorAll('.fw-tabs, .tab-bar').forEach(row => {
+      if (row.parentElement.classList.contains('row-clip')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'row-clip';
+      row.parentNode.insertBefore(wrap, row);
+      wrap.appendChild(row);
+      row.addEventListener('scroll', () => markOverflow(row, wrap), { passive: true });
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      const m = btn.textContent.match(/^(\d+\s*[·—\-]\s*)([\s\S]*)$/);
+      if (!m || btn.querySelector('.tab-prefix')) return;
+      btn.textContent = '';
+      const pre = document.createElement('span');
+      pre.className = 'tab-prefix';
+      pre.textContent = m[1];
+      btn.appendChild(pre);
+      btn.appendChild(document.createTextNode(m[2].trim()));
+    });
+    document.querySelectorAll('.fw-tabs, .tab-bar').forEach(row => {
+      row.setAttribute('role', 'tablist');
+      row.setAttribute('aria-label', 'Sections');
+      bindTablist(row);
+    });
+    const topicList = document.getElementById('topicTablist');
+    if (topicList) bindTablist(topicList);
+    const topicTier = {
+      proc:'Tier 1', cat:'Tier 1', tco:'Tier 1', neg:'Tier 1', cmt:'Tier 1', srisk:'Tier 1',
+      spend:'Tier 2', scm:'Tier 2', sse:'Tier 2', srm:'Tier 2', sma:'Tier 2',
+      inv:'Tier 3', res:'Tier 3', sus:'Tier 3', gov:'Tier 3',
+      roots:'Reference', apx:'Reference', guide:'Reference', drill:'Reference'
+    };
+    document.querySelectorAll('.tab-btn, .fw-sel-btn').forEach(b => {
+      b.setAttribute('role', 'tab');
+      if (!b.getAttribute('type')) b.type = 'button';
+      b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false');
+      b.setAttribute('tabindex', b.classList.contains('active') ? '0' : '-1');
+      if (b.classList.contains('fw-sel-btn')) {
+        const name = plainText(b.querySelector('.sel-name'));
+        const num = plainText(b.querySelector('.sel-num'));
+        const tier = topicTier[b.getAttribute('data-fw')] || '';
+        b.setAttribute('aria-label', [tier, num, name].filter(Boolean).join(', '));
+      }
+    });
+    document.querySelectorAll('.p2p-flow').forEach(el => {
+      if (el.parentElement.classList.contains('h-scroll')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'h-scroll';
+      el.parentNode.insertBefore(wrap, el);
+      wrap.appendChild(el);
+      el.addEventListener('scroll', () => markOverflow(el, wrap), { passive: true });
+    });
+    document.querySelectorAll('.org-table, .comparison-table').forEach(t => {
+      let scroller = t.parentElement.classList.contains('table-scroll') ? t.parentElement : null;
+      if (!scroller) {
+        scroller = document.createElement('div');
+        scroller.className = 'table-scroll';
+        t.parentNode.insertBefore(scroller, t);
+        scroller.appendChild(t);
+      }
+      let frame = scroller.parentElement.classList.contains('table-frame') ? scroller.parentElement : null;
+      if (!frame) {
+        frame = document.createElement('div');
+        frame.className = 'table-frame';
+        if (t.classList.contains('incoterms-table')) frame.classList.add('incoterms-frame');
+        scroller.parentNode.insertBefore(frame, scroller);
+        frame.appendChild(scroller);
+        const fade = document.createElement('div');
+        fade.className = 'table-fade';
+        fade.setAttribute('aria-hidden', 'true');
+        const hint = document.createElement('div');
+        hint.className = 'swipe-hint';
+        hint.textContent = 'Swipe for more';
+        frame.append(fade, hint);
+      }
+      const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach(tr => {
+        [...tr.children].forEach((td, i) => { if (heads[i]) td.setAttribute('data-label', heads[i]); });
+      });
+      const update = () => {
+        const overflow = scroller.scrollWidth > scroller.clientWidth + 2;
+        frame.classList.toggle('can-scroll', overflow);
+        const atEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 2;
+        frame.classList.toggle('at-end', atEnd);
+      };
+      scroller.addEventListener('scroll', update, { passive: true });
+      update();
+    });
+  }
+
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-wrap')) {
-      const r = document.getElementById('searchResults');
-      if (r) r.classList.remove('open');
+    if (!e.target.closest('.search-wrap') && !e.target.closest('.search-results')) closeSearch();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const res = document.getElementById('searchResults');
+    if (res && res.classList.contains('open')) return;
+    if (indexIsOverlay() && document.getElementById('indexRail').classList.contains('open')) {
+      setIndexOpen(false);
     }
   });
 
   document.addEventListener('DOMContentLoaded', () => {
-    document.querySelectorAll('.fw-sel-btn').forEach(b => {
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false');
+    prepareChrome();
+    installBookmarks();
+    installTabTools();
+    const topicBtn = document.getElementById('topicBtn');
+    if (topicBtn) {
+      topicBtn.addEventListener('click', () => {
+        if (!indexIsOverlay()) {
+          scrollActiveTopicIntoView();
+          const active = document.querySelector('.fw-sel-btn.active');
+          if (active) active.focus();
+          return;
+        }
+        const rail = document.getElementById('indexRail');
+        setIndexOpen(!rail.classList.contains('open'));
+      });
+    }
+    const closeBtn = document.getElementById('indexClose');
+    if (closeBtn) closeBtn.addEventListener('click', () => setIndexOpen(false));
+    const backdrop = document.getElementById('indexBackdrop');
+    if (backdrop) backdrop.addEventListener('click', () => setIndexOpen(false));
+    const rail = document.getElementById('indexRail');
+    if (rail) {
+      rail.addEventListener('keydown', (e) => {
+        if (e.key !== 'Tab' || !indexIsOverlay() || !rail.classList.contains('open')) return;
+        const focusables = [...rail.querySelectorAll('button')].filter(el => el.getClientRects().length);
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+    }
+    document.querySelectorAll('.index-jump').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const fw = btn.dataset.fw;
+        const tab = btn.dataset.tab;
+        const navBtn = document.querySelector('.fw-sel-btn[data-fw="' + fw + '"]');
+        if (navBtn) selectFW(fw, navBtn);
+        const tb = findTabBtn(fw, tab);
+        if (tb) showTab(fw, tab, tb, { skipScroll: true });
+      });
     });
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', b.classList.contains('active') ? 'true' : 'false');
+    const learnBtn = document.getElementById('modeLearn');
+    const lookBtn = document.getElementById('modeLookup');
+    if (learnBtn) learnBtn.addEventListener('click', () => setMode('learn'));
+    if (lookBtn) lookBtn.addEventListener('click', () => setMode('lookup'));
+    const themeBtn = document.getElementById('themeBtn');
+    if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
+    const chip = document.getElementById('resumeChip');
+    if (chip) chip.addEventListener('click', () => { chip.hidden = true; });
+    const search = document.getElementById('searchInput');
+    if (search) {
+      search.addEventListener('keydown', onSearchKey);
+      search.addEventListener('focus', () => { if (indexIsOverlay()) setIndexOpen(false); });
+    }
+    let storedMode = null;
+    try { storedMode = localStorage.getItem(MODE_KEY); } catch (e) {}
+    setMode(storedMode === 'lookup' ? 'lookup' : 'learn');
+    syncThemeButton();
+    syncThemeColor();
+    renderProgress();
+    renderBookmarks();
+    setIndexOpen(false);
+    if (location.hash) applyHash();
+    else restorePlace();
+    syncChrome();
+    markAllOverflows();
+    window.addEventListener('resize', () => {
+      setIndexOpen(document.getElementById('indexRail').classList.contains('open'));
+      syncChrome();
+      markAllOverflows();
     });
-    document.querySelectorAll('.org-table, .comparison-table').forEach(t => {
-      if (!t.parentElement.classList.contains('table-scroll')) {
-        const wrap = document.createElement('div');
-        wrap.className = 'table-scroll';
-        t.parentNode.insertBefore(wrap, t);
-        wrap.appendChild(t);
+    if (window.ResizeObserver) {
+      const nav = document.querySelector('.top-nav');
+      if (nav) new ResizeObserver(() => syncChrome()).observe(nav);
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => { syncChrome(); markAllOverflows(); });
+    }
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    if (scheme.addEventListener) scheme.addEventListener('change', () => {
+      if (!document.documentElement.getAttribute('data-theme')) {
+        syncThemeButton();
+        syncThemeColor();
       }
     });
-    applyHash();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
   });
   window.addEventListener('hashchange', applyHash);
 </script>
