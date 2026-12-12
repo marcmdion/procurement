@@ -2,13 +2,14 @@
    Paths are relative to this file so the same worker works at the
    site root and on GitHub Pages under /procurement/.
    Bump VERSION when the shell should drop older caches. */
-const VERSION = '2026-12-12-1';
+const VERSION = '2026-12-13-1';
 const CACHE = 'procurement-' + VERSION;
 const NETWORK_WAIT_MS = 3000;
 
 const PRECACHE = [
   './',
   './index.html',
+  './gate.js',
   './manifest.json',
   './favicon.svg',
   './favicon.ico',
@@ -69,6 +70,8 @@ self.addEventListener('fetch', (event) => {
   let url;
   try { url = new URL(req.url); } catch (e) { return; }
   const sameOrigin = url.origin === self.location.origin;
+  // Firebase sign-in pages must always come from the network.
+  if (sameOrigin && url.pathname.startsWith('/__/')) return;
   if (!sameOrigin && !isFontHost(url.hostname)) return;
 
   event.respondWith((async () => {

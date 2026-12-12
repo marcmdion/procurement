@@ -1,0 +1,17 @@
+{
+  "name": "procurement-reference-suite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "publish-content": "node scripts/publish-content.mjs"
+  },
+  "dependencies": {
+    "firebase": "13.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase-admin": "14.6.0",
+    "firebase-tools": "^15.39.0"
+  }
+}
