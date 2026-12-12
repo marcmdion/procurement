@@ -1,9 +1,10 @@
-/* Procurement Reference Suite — offline cache.
+/* Procurement Reference Suite: offline cache.
    Paths are relative to this file so the same worker works at the
    site root and on GitHub Pages under /procurement/.
    Bump VERSION when the shell should drop older caches. */
-const VERSION = '2026-12-06-2';
+const VERSION = '2026-12-12-1';
 const CACHE = 'procurement-' + VERSION;
+const NETWORK_WAIT_MS = 3000;
 
 const PRECACHE = [
   './',
@@ -72,16 +73,27 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    try {
-      const fresh = await fetch(req);
+    // Ask the network, and keep the cache up to date when it answers.
+    const network = fetch(req).then(async (fresh) => {
       if (fresh && fresh.ok && !fresh.redirected && fresh.type !== 'opaque') {
         await cache.put(req, fresh.clone());
       }
       return fresh;
+    });
+    event.waitUntil(network.catch(() => {}));
+    const cached = await fromCache(req);
+    if (!cached) {
+      try { return await network; }
+      catch (err) { return new Response('', { status: 504, statusText: 'Offline' }); }
+    }
+    // With a cached copy, wait at most NETWORK_WAIT_MS for the network,
+    // so a weak signal does not leave the page blank.
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(null), NETWORK_WAIT_MS));
+    try {
+      const winner = await Promise.race([network, timeout]);
+      return winner || cached;
     } catch (err) {
-      const cached = await fromCache(req);
-      if (cached) return cached;
-      return new Response('', { status: 504, statusText: 'Offline' });
+      return cached;
     }
   })());
 });
